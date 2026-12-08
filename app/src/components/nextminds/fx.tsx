@@ -248,38 +248,3 @@ export const Dashboard = () => <Canvas className="nm-canvas" draw={drawDashboard
 export const LearningPath = () => <Canvas className="nm-canvas" draw={drawLearning} />;
 export const PropertyShoot = () => <Canvas className="nm-canvas" draw={drawHouse} />;
 export const Globe = () => <Canvas className="nm-canvas" draw={drawGlobe} />;
-
-/** Counts up to a year once it scrolls into view. */
-export function CountUp({ to }: { to: number }) {
-  const [ref, seen] = useSeen<HTMLSpanElement>();
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !seen || reducedMotion()) return;
-    let raf = 0;
-    let start = 0;
-    const step = (time: number) => {
-      start ||= time;
-      const p = Math.min(1, (time - start) / 1600);
-      el.textContent = String(Math.round(to - 60 * Math.pow(1 - p, 3)));
-      if (p < 1) raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [seen, to, ref]);
-  return <span ref={ref}>{to}</span>;
-}
-
-export function Band({ words }: { words: string[] }) {
-  const row: ReactNode = words.map((word) => (
-    <span key={word}>
-      {word}
-      <i />
-    </span>
-  ));
-  return (
-    <div className="nm-band">
-      <div>{row}</div>
-      <div>{row}</div>
-    </div>
-  );
-}

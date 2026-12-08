@@ -9,7 +9,8 @@ import "./site.css";
 
 export const PHONE = "(289) 690-1777";
 export const EMAIL = "info@nextminds.com";
-export const ADDRESS = "27 Bounty Avenue, Thorold, ON L2V 0H3, Canada";
+// No street address until Carlos approves publishing one.
+export const ADDRESS = "Niagara, Ontario, Canada";
 
 export const services = [
   {
@@ -179,18 +180,57 @@ export function Rise({
   );
 }
 
-const navLinks = [
-  ["Home", "#"],
-  ["Solutions", "#solutions"],
-  ["Services", "#services"],
-  ["Portfolio", "#portfolio"],
-  ["About Us", "#about"],
-] as const;
+// "/#x" is a homepage section.
+const menus: { label: string; to: string; items?: [string, string][] }[] = [
+  {
+    label: "Solutions",
+    to: "/solutions",
+    items: [
+      ["AI & Business Automation", "/ai-automation"],
+      ["NEXTMINDS Learning Solutions", "/learning-solutions"],
+      ["Real Estate Solutions", "/real-estate"],
+      ["Digital Marketing", "/digital-marketing"],
+      ["Premium Web Design & Landing Pages", "/web-design"],
+      ["Creative Media & Multimedia Production", "/media-production"],
+      ["Custom Software Development", "/custom-software"],
+    ],
+  },
+  {
+    label: "Industries",
+    to: "/industries",
+    items: [
+      ["Solopreneurs & Independent Professionals", "/solopreneurs"],
+      ["Small Businesses", "/small-business"],
+      ["Trades & Home Services", "/trades"],
+      ["Contractors & Construction Businesses", "/contractors"],
+      ["Real Estate Professionals", "/real-estate-industry"],
+      ["Education & Learning Organizations", "/education"],
+    ],
+  },
+  {
+    label: "Products",
+    to: "/products",
+    items: [
+      ["NEXTMINDS Business Suite", "/business-suite"],
+      ["NEXTMINDS Real Estate Platform", "/real-estate-platform"],
+    ],
+  },
+  { label: "Portfolio", to: "/portfolio" },
+  { label: "About Us", to: "/about" },
+];
+
+/** On the homepage a section link is a bare hash, so smooth scrolling picks it up. */
+const resolve = (to: string, onHome: boolean) => (onHome && to.startsWith("/#") ? to.slice(1) : to);
 
 export function Nav() {
   const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState("");
   const onHome = useLocation({ select: (l) => l.pathname === "/" });
-  const close = () => setOpen(false);
+  const close = () => {
+    setOpen(false);
+    setMenu("");
+    (document.activeElement as HTMLElement | null)?.blur();
+  };
 
   return (
     <header className="nm-nav">
@@ -213,23 +253,43 @@ export function Nav() {
       >
         {open ? "✕" : "☰"}
       </button>
-      <nav className={`nm-nav__links ${open ? "is-open" : ""}`} id="nm-links">
-        {navLinks.map(([label, href]) =>
-          onHome ? (
-            <a href={href} key={href} onClick={close}>
-              {label}
-            </a>
+      <nav
+        className={`nm-nav__links ${open ? "is-open" : ""}`}
+        id="nm-links"
+        onKeyDown={(event) => event.key === "Escape" && close()}
+      >
+        {menus.map(({ label, to, items }) =>
+          items ? (
+            <div className={`nm-menu ${menu === label ? "is-open" : ""}`} key={label}>
+              <a href={resolve(to, onHome)} onClick={close}>
+                {label}
+              </a>
+              <button
+                aria-expanded={menu === label}
+                aria-label={`Show ${label} menu`}
+                onClick={() => setMenu(menu === label ? "" : label)}
+                type="button"
+              >
+                ▾
+              </button>
+              <ul>
+                {items.map(([item, href]) => (
+                  <li key={item}>
+                    <a href={resolve(href, onHome)} onClick={close}>
+                      {item}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ) : (
-            <a href={href === "#" ? "/" : `/${href}`} key={href} onClick={close}>
+            <a href={resolve(to, onHome)} key={label} onClick={close}>
               {label}
             </a>
           ),
         )}
-        <Link onClick={close} to="/blog">
-          Blog
-        </Link>
         <Link className="nm-navcta" onClick={close} to="/contact">
-          Contact Us
+          Contact
         </Link>
       </nav>
     </header>
@@ -520,55 +580,51 @@ export function Contact() {
   );
 }
 
+// Privacy Policy and Terms of Use are added here once their pages exist.
+const footerColumns: { title: string; links: [string, string][] }[] = [
+  {
+    title: "Explore",
+    links: [
+      ["Solutions", "/solutions"],
+      ["Industries", "/industries"],
+      ["Products", "/products"],
+      ["Portfolio", "/portfolio"],
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      ["About Us", "/about"],
+      ["Partners & Initiatives", "/partners"],
+      ["Resources", "/blog"],
+      ["Get Early Access", "/founding-members"],
+    ],
+  },
+];
+
 export function Footer() {
+  const onHome = useLocation({ select: (l) => l.pathname === "/" });
   return (
     <footer className="nm-footer">
       <div className="nm-wrap">
         <div className="nm-footer__top">
           <div className="nm-footer__brand">
             <img alt="NextMinds" height={36} src="/assets/brand/logo.png" width={139} />
-            <p>
-              We are driven by a shared commitment to excellence, innovation, and client satisfaction. We become your trusted
-              partner on the way to success.
-            </p>
+            <p className="nm-footer__tag">NEXTMINDS &mdash; Technology that grows with you.</p>
+            <p>Based in Niagara, Ontario, Canada. Serving local and international customers.</p>
           </div>
-          <div>
-            <h4>B2B services</h4>
-            <ul>
-              <li>
-                <Link params={{ slug: "digital-agency" }} to="/services/$slug">
-                  Digital Agency
-                </Link>
-              </li>
-              <li>
-                <Link params={{ slug: "real-estate-media" }} to="/services/$slug">
-                  Real Estate Services
-                </Link>
-              </li>
-              <li>
-                <Link params={{ slug: "ai-agents-development" }} to="/services/$slug">
-                  AI Development Services
-                </Link>
-              </li>
-              <li>
-                <Link params={{ slug: "media-production" }} to="/services/$slug">
-                  Media Production
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4>B2C services</h4>
-            <ul>
-              {b2cServices.map((item) => (
-                <li key={item.slug}>
-                  <Link params={{ slug: item.slug }} to="/services/$slug">
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          {footerColumns.map(({ title, links }) => (
+            <div key={title}>
+              <h4>{title}</h4>
+              <ul>
+                {links.map(([label, to]) => (
+                  <li key={label}>
+                    <a href={resolve(to, onHome)}>{label}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
           <div>
             <h4>Contact</h4>
             <ul>
@@ -578,19 +634,13 @@ export function Footer() {
               <li>
                 <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
               </li>
-              <li>{ADDRESS}</li>
               <li>
-                <Link to="/contact">Contact page</Link>
-              </li>
-              <li>
-                <Link to="/blog">Blog</Link>
+                <Link to="/contact">Accessibility / Contact for Assistance</Link>
               </li>
             </ul>
           </div>
         </div>
-        <p className="nm-footer__bottom">
-          &copy; 2001-{new Date().getFullYear()} NextMinds Business Solutions. All Rights Reserved.
-        </p>
+        <p className="nm-footer__bottom">&copy; NEXTMINDS. All rights reserved.</p>
       </div>
     </footer>
   );

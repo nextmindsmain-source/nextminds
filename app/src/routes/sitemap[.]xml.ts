@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { fetchPosts } from "../lib/content";
-import { SITE_URL, serviceSlugs } from "../lib/seo";
+import { pageCopy } from "../components/nextminds/page-copy";
+import { SITE_URL } from "../lib/seo";
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
@@ -12,9 +13,9 @@ export const Route = createFileRoute("/sitemap.xml")({
         const posts = await fetchPosts();
         const paths = [
           "/",
-          "/contact",
           "/blog",
-          ...serviceSlugs.map((slug) => `/services/${slug}`),
+          // Resources stays unlisted until it has real articles or demos to show.
+          ...pageCopy.filter((page) => page.slug !== "resources").map((page) => `/${page.slug}`),
           ...posts.map((p) => `/blog/${p.slug}`),
         ];
         const urls = paths.flatMap((path) => [

@@ -2236,3 +2236,101 @@ a.nm-infocard:hover {
 .nm-prose li {
   margin-bottom: 0.4rem;
 }
+
+/* ------------------------------------------------------------ header menus */
+.nm-menu {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.nm-menu > button {
+  padding: 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--nm-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.nm-menu ul {
+  position: absolute;
+  top: 100%;
+  left: -1rem;
+  width: max-content;
+  max-width: 22rem;
+  margin: 0;
+  padding: 0.6rem 0;
+  border: 1px solid var(--nm-line);
+  border-radius: var(--nm-r);
+  background: var(--nm-deep);
+  list-style: none;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(0.4rem);
+  transition:
+    opacity 0.25s,
+    transform 0.25s,
+    visibility 0.25s;
+}
+
+.nm-menu li a {
+  display: block;
+  padding: 0.55rem 1.1rem;
+}
+
+.nm-menu.is-open ul {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+
+@media (min-width: 62.01rem) {
+  .nm-menu:hover ul,
+  .nm-menu:focus-within ul {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 62rem) {
+  .nm-nav__links {
+    max-height: calc(100svh - 5.5rem);
+    overflow-y: auto;
+  }
+
+  .nm-menu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0;
+  }
+
+  .nm-menu > button {
+    align-self: stretch;
+    width: 3rem;
+    border-bottom: 1px solid var(--nm-line);
+    font-size: 1rem;
+  }
+
+  .nm-menu ul {
+    position: static;
+    grid-column: 1 / -1;
+    display: none;
+    width: auto;
+    max-width: none;
+    border: 0;
+    transition: none;
+  }
+
+  .nm-menu.is-open ul {
+    display: block;
+  }
+}
+
+.nm-footer__brand p.nm-footer__tag {
+  color: var(--nm-ink);
+  font-weight: 600;
+}
