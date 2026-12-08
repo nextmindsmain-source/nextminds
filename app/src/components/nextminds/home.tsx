@@ -1,4 +1,4 @@
-// Homepage sections. The wording here is client-approved: do not paraphrase it.
+// Homepage sections. The wording follows the implementation booklet: do not paraphrase it.
 import {
   AddressBook,
   AppWindow,
@@ -9,6 +9,10 @@ import {
   GlobeHemisphereWest,
   GraduationCap,
   Handshake,
+  ClipboardText,
+  PresentationChart,
+  Stack,
+  VideoCamera,
   HardHat,
   Headset,
   HouseLine,
@@ -34,8 +38,6 @@ import { useHome } from "@/lib/content";
 import { scrollScrubScenes, scrollScrubTheme } from "@/scroll-scrub-scenes";
 
 import {
-  Band,
-  CountUp,
   Dashboard,
   Globe,
   Kinetic,
@@ -82,35 +84,24 @@ export function Hero() {
 
 type Item = { icon: Icon; title: string };
 
-export function Ticker() {
-  return (
-    <div aria-hidden="true" className="nm-bands">
-      <Band words={["Business Software", "Intelligent Automation", "Digital Creativity", "Professional Services"]} />
-    </div>
-  );
-}
-
-const facts: (Item & { year?: number })[] = [
-  { icon: CalendarCheck, title: "Serving businesses since 2001", year: 2001 },
-  { icon: Code, title: "Founder’s technology experience since 1989", year: 1989 },
+const facts: Item[] = [
+  { icon: CalendarCheck, title: "Serving businesses since 2001" },
+  { icon: Code, title: "Founder’s technology experience since 1989" },
   { icon: MapPin, title: "Based in Niagara, Ontario" },
   { icon: GlobeHemisphereWest, title: "Local and international capabilities" },
 ];
 
+/** Compact credibility band directly under the film. */
 export function Experience() {
   return (
-    <section className="nm-section nm-exp" id="experience">
+    <section className="nm-trust" id="experience">
       <div className="nm-wrap">
-        <Kinetic accent="build on." text="Experience you can" />
-        <ul className="nm-exp__grid">
-          {facts.map(({ icon: FactIcon, title, year }, i) => (
-            <Rise as="li" delay={i * 110} key={title}>
-              <div className="nm-glow-card" {...tilt}>
-                <span aria-hidden="true" className="nm-exp__big">
-                  {year ? <CountUp to={year} /> : <FactIcon size="1em" weight="thin" />}
-                </span>
-                <p>{title}</p>
-              </div>
+        <h2>Experience you can build on</h2>
+        <ul>
+          {facts.map(({ icon: FactIcon, title }, i) => (
+            <Rise as="li" delay={i * 100} key={title}>
+              <FactIcon aria-hidden size={26} weight="duotone" />
+              {title}
             </Rise>
           ))}
         </ul>
@@ -119,36 +110,47 @@ export function Experience() {
   );
 }
 
-const areas: { name: string; short: string; text: string; art: () => ReactNode; slug?: string; icon: Icon }[] = [
+const areas: {
+  name: string;
+  cta: string;
+  text: string;
+  art: () => ReactNode;
+  page: string;
+  note?: string;
+  icon: Icon;
+}[] = [
   {
-    name: "Business Software and SaaS",
-    short: "Business Suite",
-    text: "Organize daily operations, manage customer relationships and coordinate the tools you need as your business grows.",
+    name: "Business Software & SaaS",
+    cta: "Explore Business Suite",
+    text: "Manage customer relationships, appointments, quotes, invoices and more through a connected, modular platform.",
     art: Dashboard,
+    // Must not read as the real product screen. Replace with genuine screenshots when supplied.
+    note: "Illustration",
+    page: "business-suite",
     icon: AppWindow,
   },
   {
-    name: "AI and Business Automation",
-    short: "AI",
-    text: "Custom AI agents that work for your business.",
+    name: "AI & Business Automation",
+    cta: "Explore AI Solutions",
+    text: "Respond faster, reduce repetitive work and create more opportunities with intelligent assistants and connected workflows.",
     art: NeuralField,
-    slug: "ai-agents-development",
+    page: "ai-automation",
     icon: Robot,
   },
   {
     name: "Learning Solutions",
-    short: "Learning",
-    text: "Learning platforms built around your content.",
+    cta: "Explore Learning Solutions",
+    text: "Develop adaptable academic and corporate learning content with structured production and expert review.",
     art: LearningPath,
-    slug: "e-learning-platforms",
+    page: "learning-solutions",
     icon: GraduationCap,
   },
   {
     name: "Real Estate Solutions",
-    short: "Real Estate",
-    text: "Professional real estate media and marketing solutions.",
+    cta: "Explore Real Estate Solutions",
+    text: "Connect real estate technology, digital marketing and professional property media.",
     art: PropertyShoot,
-    slug: "real-estate-media",
+    page: "real-estate",
     icon: HouseLine,
   },
 ];
@@ -182,7 +184,7 @@ export function Areas() {
           </nav>
         </div>
         <div className="nm-deck" ref={deck}>
-          {areas.map(({ name, short, text, art: Art, slug }, i) => (
+          {areas.map(({ name, cta, text, art: Art, page, note }, i) => (
             <article className="nm-deck__card" id={`area-${i + 1}`} key={name} style={{ "--i": i } as CSSProperties}>
               <div className="nm-deck__copy">
                 <span aria-hidden="true" className="nm-deck__num">
@@ -190,18 +192,13 @@ export function Areas() {
                 </span>
                 <h3>{name}</h3>
                 <p>{text}</p>
-                {slug ? (
-                  <Link className="nm-work__btn nm-work__btn--solid" params={{ slug }} to="/services/$slug">
-                    Explore {short} <Arrow size={16} />
-                  </Link>
-                ) : (
-                  <a className="nm-work__btn nm-work__btn--solid" href="#business-suite">
-                    Explore {short} <Arrow size={16} />
-                  </a>
-                )}
+                <Link className="nm-work__btn nm-work__btn--solid" params={{ page }} to="/$page">
+                  {cta} <Arrow size={16} />
+                </Link>
               </div>
               <div className="nm-deck__media">
                 <Art />
+                {note ? <span className="nm-deck__note">{note}</span> : null}
               </div>
             </article>
           ))}
@@ -232,10 +229,10 @@ export function BusinessSuite() {
             self-service or fully managed support.
           </p>
           <div className="nm-actions">
-            <Link className="nm-work__btn nm-work__btn--solid" to="/contact">
+            <Link className="nm-work__btn nm-work__btn--solid" params={{ page: "founding-members" }} search={{ product: "business-suite" } as never} to="/$page">
               Get Early Access <Arrow size={16} />
             </Link>
-            <Link className="nm-work__btn nm-work__btn--ghost" to="/contact">
+            <Link className="nm-work__btn nm-work__btn--ghost" params={{ page: "business-suite" }} to="/$page">
               See How It Works
             </Link>
           </div>
@@ -286,7 +283,7 @@ export function Automation() {
           </ul>
         </Rise>
         <div>
-          <p className="nm-label">AI and Business Automation</p>
+          <p className="nm-label">AI &amp; Business Automation</p>
           <Kinetic accent="Less time on repetitive tasks." text="More time for your business." />
           <p className="nm-body nm-split__text">
             From answering calls and website inquiries to booking appointments, our AI solutions help you stay responsive
@@ -294,7 +291,7 @@ export function Automation() {
           </p>
           {/* Add "Try Our AI Demo" here only once a working demo exists. */}
           <div className="nm-actions">
-            <Link className="nm-work__btn nm-work__btn--solid" to="/contact">
+            <Link className="nm-work__btn nm-work__btn--solid" hash="inquiry" to="/contact">
               Request an AI Demo <Arrow size={16} />
             </Link>
           </div>
@@ -304,87 +301,145 @@ export function Automation() {
   );
 }
 
-const customers: Item[] = [
-  { icon: User, title: "Solopreneurs" },
-  { icon: Storefront, title: "Small Businesses" },
-  { icon: Wrench, title: "Trades and Home Services" },
-  { icon: HardHat, title: "Contractors and Construction Businesses" },
-  { icon: HouseLine, title: "Real Estate Professionals" },
-  { icon: GraduationCap, title: "Education and Learning Organizations" },
+const customers: (Item & { text: string })[] = [
+  { icon: User, title: "For solopreneurs", text: "Run your business with fewer disconnected tools." },
+  { icon: Storefront, title: "For small businesses", text: "Organize customer relationships, communications and growth." },
+  { icon: Wrench, title: "For trades and home services", text: "Capture inquiries and coordinate jobs more efficiently." },
+  { icon: HardHat, title: "For contractors", text: "Connect estimates, customers and project-related workflows." },
+  {
+    icon: HouseLine,
+    title: "For real estate",
+    text: "Build relationships and showcase properties with integrated digital solutions.",
+  },
+  { icon: GraduationCap, title: "For education", text: "Create learning experiences that can evolve with your needs." },
 ];
 
 export function Customers() {
   return (
     <section className="nm-section nm-section--deep" id="customers">
       <div className="nm-wrap">
-        <p className="nm-label">Solutions by Customer Type</p>
-        <Kinetic accent="the way you work." text="Designed around" />
+        <Kinetic accent="the way you work" text="Designed around" />
         <ul className="nm-who">
-          {customers.map(({ icon: WhoIcon, title }, i) => (
+          {customers.map(({ icon: WhoIcon, title, text }, i) => (
             <Rise as="li" delay={(i % 3) * 110} key={title}>
               <div className="nm-glow-card" {...tilt}>
                 <WhoIcon aria-hidden className="nm-who__ghost" size={190} weight="thin" />
                 <span className="nm-who__icon">
                   <WhoIcon aria-hidden size={34} weight="duotone" />
                 </span>
-                <h3>{title}</h3>
+                <div>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </div>
               </div>
             </Rise>
           ))}
         </ul>
+        <div className="nm-actions nm-actions--below">
+          <Link className="nm-work__btn nm-work__btn--solid" params={{ page: "industries" }} to="/$page">
+            Find Solutions for Your Industry <Arrow size={16} />
+          </Link>
+        </div>
       </div>
     </section>
   );
 }
 
-const professional: (Item & { slug?: string })[] = [
-  { icon: AppWindow, title: "Web Design and Landing Pages", slug: "digital-agency" },
-  { icon: Megaphone, title: "Digital Marketing" },
-  { icon: ShareNetwork, title: "Social Media Content and Management" },
-  { icon: FilmSlate, title: "Creative Media and Multimedia Production", slug: "media-production" },
-  { icon: Code, title: "Custom Software Development" },
+const professional: (Item & { page: string })[] = [
+  { icon: AppWindow, title: "Premium cinematic websites and landing pages that tell your story.", page: "web-design" },
+  { icon: ShareNetwork, title: "Social media content and management that keep your brand visible.", page: "social-media" },
+  { icon: FilmSlate, title: "Professional photography, video and AI-enhanced multimedia.", page: "media-production" },
+  { icon: Code, title: "Custom software and integrations built around your requirements.", page: "custom-software" },
 ];
 
 export function ProfessionalServices() {
   return (
     <section className="nm-section nm-pro" id="services">
       <div className="nm-wrap">
-        <Kinetic accent="Services" text="Professional" />
+        <Kinetic accent="creativity" text="Technology meets" />
         <ul className="nm-pro__list">
-          {professional.map(({ icon: ServiceIcon, title, slug }, i) => {
+          {professional.map(({ icon: ServiceIcon, title, page }, i) => {
             const row = (
               <>
                 <small>0{i + 1}</small>
                 <h3>{title}</h3>
-                <ServiceIcon aria-hidden className="nm-pro__icon" size={64} weight="duotone" />
+                <ServiceIcon aria-hidden className="nm-pro__icon" size={56} weight="duotone" />
                 <Arrow size={30} />
               </>
             );
             return (
               <Rise as="li" delay={i * 70} key={title}>
-                {slug ? (
-                  <Link params={{ slug }} to="/services/$slug">
-                    {row}
-                  </Link>
-                ) : (
-                  <Link to="/contact">{row}</Link>
-                )}
+                <Link params={{ page }} to="/$page">
+                  {row}
+                </Link>
               </Rise>
             );
           })}
         </ul>
+        <div className="nm-actions nm-actions--below">
+          <Link className="nm-work__btn nm-work__btn--solid" params={{ page: "solutions" }} to="/$page">
+            Explore Professional Services <Arrow size={16} />
+          </Link>
+          <a className="nm-work__btn nm-work__btn--ghost" href="#portfolio">
+            View Our Work
+          </a>
+        </div>
       </div>
     </section>
   );
 }
 
-// Illustrative category images, not client work. Swap in real projects when supplied.
+// Kinds of material named in the booklet's description of the production work.
+const materials: Item[] = [
+  { icon: Stack, title: "Lessons" },
+  { icon: VideoCamera, title: "Instructional video" },
+  { icon: PresentationChart, title: "Presentations" },
+  { icon: ClipboardText, title: "Assessments" },
+];
+
+export function Creator() {
+  return (
+    <section className="nm-section nm-creator" id="creator">
+      <div className="nm-wrap nm-split">
+        <div>
+          <Kinetic accent="NEXTMINDS CREATOR" text="Powered by" />
+          <p className="nm-body nm-split__text">
+            Our proprietary production platform combines structured workflows, artificial intelligence and human expertise
+            to support educational and multimedia production. Modular content makes it easier to review, maintain and adapt
+            materials as needs change.
+          </p>
+          <div className="nm-actions">
+            <Link className="nm-work__btn nm-work__btn--solid" params={{ page: "learning-solutions" }} to="/$page">
+              Explore Learning Solutions <Arrow size={16} />
+            </Link>
+            <Link className="nm-work__btn nm-work__btn--ghost" params={{ page: "creator" }} to="/$page">
+              About NEXTMINDS CREATOR
+            </Link>
+          </div>
+        </div>
+        <Rise className="nm-reels">
+          <ul>
+            {materials.map(({ icon: MaterialIcon, title }, i) => (
+              <li key={title} style={{ "--i": i } as CSSProperties}>
+                <MaterialIcon aria-hidden size={40} weight="duotone" />
+                <b>{title}</b>
+                <span aria-hidden="true" />
+              </li>
+            ))}
+          </ul>
+        </Rise>
+      </div>
+    </section>
+  );
+}
+
+// Illustrative images, labelled as concepts. Swap in authorized client work when supplied.
 const work: { title: string; image: string }[] = [
   { title: "Websites", image: "/assets/services/e-commerce.jpg" },
-  { title: "Photography", image: "/assets/services/portraiture.jpg" },
-  { title: "Video production", image: "/assets/services/media.jpg" },
-  { title: "Projects", image: "/assets/services/online-education.jpg" },
-  { title: "Creative work", image: "/assets/services/creative.jpg" },
+  { title: "Social media campaigns", image: "/assets/services/media.jpg" },
+  { title: "Real estate media", image: "/assets/services/real-estate.jpg" },
+  { title: "Software demonstrations", image: "/assets/services/web.jpg" },
+  { title: "Creative projects", image: "/assets/services/creative.jpg" },
 ];
 
 /** Pinned gallery: scrolling down drives the frames sideways. On phones it is a swipe row. */
@@ -415,9 +470,12 @@ export function Portfolio() {
       <div className="nm-reel__stage">
         <div className="nm-reel__track" ref={track}>
           <div className="nm-reel__intro">
-            <p className="nm-label">Portfolio and Previous Work</p>
-            <Kinetic accent="to life." text="Ideas brought" />
-            <Link className="nm-work__btn nm-work__btn--solid" to="/contact">
+            <Kinetic accent="create together" text="See what we can" />
+            <p className="nm-body">
+              Explore selected websites, social media campaigns, real estate media, software demonstrations and creative
+              projects. Discover how technology and visual storytelling can work together.
+            </p>
+            <Link className="nm-work__btn nm-work__btn--solid" params={{ page: "portfolio" }} to="/$page">
               View Portfolio <Arrow size={16} />
             </Link>
           </div>
@@ -425,6 +483,7 @@ export function Portfolio() {
             <figure key={title}>
               <div className="nm-reel__frame">
                 <img alt="" loading="lazy" src={image} />
+                <span className="nm-reel__tag">Concept sample</span>
               </div>
               <figcaption>
                 <small>0{i + 1}</small>
@@ -446,11 +505,16 @@ export function Company() {
         <div>
           <Kinetic accent="Innovation with impact." text="Technology with purpose." />
           <p className="nm-body nm-split__text">
-            NEXTMINDS is a Canadian technology and digital innovation business based in Niagara, Ontario.
+            Founded on decades of technology and entrepreneurial experience, NEXTMINDS is a Canadian technology business
+            based in Niagara. We work with specialized collaborators to extend our capabilities, including institutional
+            learning, real estate media and accessible educational initiatives.
           </p>
           <div className="nm-actions">
-            <Link className="nm-work__btn nm-work__btn--solid" to="/contact">
+            <Link className="nm-work__btn nm-work__btn--solid" params={{ page: "about" }} to="/$page">
               Meet NEXTMINDS <Arrow size={16} />
+            </Link>
+            <Link className="nm-work__btn nm-work__btn--ghost" params={{ page: "partners" }} to="/$page">
+              Partners &amp; Initiatives
             </Link>
           </div>
         </div>
@@ -462,21 +526,27 @@ export function Company() {
   );
 }
 
-// Names only until approved logos and links are supplied.
-const partners = ["STIC", "UPCA", "PicArt", "PositiveAutism"];
+// Names and roles only until approved logos and links are supplied. These are collaborators, not subsidiaries.
+const partners = [
+  ["STIC", "Institutional learning"],
+  ["UPCA", "Real estate media"],
+  ["PicArt", "Artistic portraiture"],
+  ["PositiveAutism", "Specialized educational resources"],
+] as const;
 
 export function Partners() {
   return (
     <section className="nm-section nm-allies" id="partners">
       <div className="nm-wrap">
-        <Kinetic accent="Initiatives" text="Partners and" />
+        <Kinetic accent="Initiatives" text="Partners &" />
         <ul className="nm-allies__row">
-          {partners.map((name, i) => (
+          {partners.map(([name, role], i) => (
             <Rise as="li" delay={i * 100} key={name}>
               <span aria-hidden="true" className="nm-allies__rings" />
               <small aria-hidden="true">0{i + 1}</small>
               <Handshake aria-hidden className="nm-allies__icon" size={40} weight="duotone" />
               <h3>{name}</h3>
+              <p>{role}</p>
             </Rise>
           ))}
         </ul>

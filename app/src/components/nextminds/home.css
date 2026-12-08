@@ -100,94 +100,48 @@
   }
 }
 
-/* ---------- ticker ---------- */
-.nm-bands {
-  position: relative;
-  z-index: 2;
-  background: var(--nm-ground);
-  border-bottom: 1px solid var(--nm-line);
+/* ---------- experience band ---------- */
+.nm-trust {
+  padding: clamp(2.5rem, 5vw, 4rem) 0;
+  border-block: 1px solid var(--nm-line);
+  background: var(--nm-deep);
 }
 
-.nm-band {
-  display: flex;
-  overflow: hidden;
-  color: var(--nm-muted);
-}
-
-.nm-band > div {
-  display: flex;
-  flex: none;
-  animation: nm-band 48s linear infinite;
-}
-
-.nm-band span {
-  display: flex;
-  align-items: center;
-  padding: 1.4rem 0;
-  font-size: 1.1rem;
+.nm-trust h2 {
+  margin: 0 0 1.6rem;
+  color: var(--nm-accent);
+  font-family: var(--nm-mono);
+  font-size: 0.82rem;
   font-weight: 500;
-  white-space: nowrap;
+  letter-spacing: 0.22em;
+  text-align: center;
+  text-transform: uppercase;
 }
 
-.nm-band i {
-  width: 6px;
-  height: 6px;
-  margin: 0 2.75rem;
-  border-radius: 50%;
-  background: var(--nm-accent);
-}
-
-@keyframes nm-band {
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-/* ---------- experience ---------- */
-.nm-exp {
-  overflow: clip;
-}
-
-.nm-exp__grid {
+.nm-trust ul {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1.1rem;
-  margin: clamp(2.5rem, 5vw, 4rem) 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.nm-exp__grid li:nth-child(even) {
-  margin-top: 3rem;
-}
-
-.nm-exp__grid .nm-glow-card {
+.nm-trust li {
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 2.5rem;
-  min-height: 17rem;
-  padding: 1.75rem;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.5rem 1.4rem;
+  font-size: 1.02rem;
+  line-height: 1.35;
 }
 
-.nm-exp__big {
-  display: block;
-  font-size: clamp(3.2rem, 5.6vw, 5.4rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.05em;
+.nm-trust li + li {
+  border-left: 1px solid var(--nm-line);
+}
+
+.nm-trust svg {
+  flex: none;
   color: var(--nm-accent);
-}
-
-.nm-exp__big svg {
-  color: #7fdcff;
-}
-
-.nm-exp__grid p {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 500;
-  line-height: 1.4;
 }
 
 /* ---------- four areas: stacking deck ---------- */
@@ -847,6 +801,207 @@
   overflow-wrap: anywhere;
 }
 
+/* ---------- booklet additions ---------- */
+.nm-actions--below {
+  margin-top: clamp(2rem, 4vw, 3rem);
+}
+
+.nm-who p {
+  margin: 0.5rem 0 0;
+  color: var(--nm-muted);
+  line-height: 1.55;
+}
+
+.nm-pro__list h3 {
+  font-size: clamp(1.15rem, 2.2vw, 1.9rem);
+  line-height: 1.25;
+}
+
+.nm-deck__media > .nm-deck__note {
+  inset: auto 1rem 0.8rem auto;
+  width: auto;
+  height: auto;
+}
+
+.nm-deck__note,
+.nm-reel__tag {
+  position: absolute;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--nm-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nm-ground) 80%, transparent);
+  color: var(--nm-muted);
+  font-family: var(--nm-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nm-reel__frame {
+  position: relative;
+}
+
+.nm-reel__tag {
+  top: 0.9rem;
+  left: 0.9rem;
+}
+
+.nm-reel__intro .nm-body {
+  margin: 1.2rem 0 0;
+}
+
+.nm-allies__row p {
+  margin: 0.35rem 0 0;
+  color: var(--nm-muted);
+  font-size: 0.92rem;
+}
+
+/* ---------- CREATOR: materials moving through production ---------- */
+.nm-reels ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nm-reels li {
+  display: grid;
+  justify-items: start;
+  gap: 1.1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--nm-line);
+  border-radius: 20px;
+  background: linear-gradient(160deg, var(--nm-surface), var(--nm-deep));
+  animation: nm-drift 7s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -1.75s);
+}
+
+.nm-reels svg {
+  color: var(--nm-accent);
+}
+
+.nm-reels span {
+  position: relative;
+  overflow: hidden;
+  justify-self: stretch;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--nm-line);
+}
+
+.nm-reels span::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: var(--nm-accent);
+  transform-origin: left;
+  animation: nm-produce 5.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.7s);
+}
+
+@keyframes nm-drift {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes nm-produce {
+  0% {
+    transform: scaleX(0);
+  }
+  60%,
+  90% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* ---------- cinematic finish ---------- */
+/* Fine film grain and a soft lens vignette over the whole page. */
+.nm-home::before,
+.nm-home::after {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.nm-home::before {
+  background: radial-gradient(ellipse at 50% 45%, transparent 62%, rgba(2, 7, 11, 0.42));
+}
+
+.nm-home::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+}
+
+/* Each scene opens with a beam of light and settles into place as it enters. */
+@supports (animation-timeline: view()) {
+  .nm-home > .nm-section::after {
+    position: absolute;
+    top: 0;
+    left: 8%;
+    right: 8%;
+    height: 1px;
+    content: "";
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, var(--nm-accent), transparent);
+    box-shadow: 0 0 30px 2px color-mix(in srgb, var(--nm-accent) 45%, transparent);
+    animation: nm-beam linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+
+  .nm-home > .nm-section:not(.nm-areas) > .nm-wrap {
+    animation: nm-scene linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 55%;
+  }
+
+  .nm-reel__frame img {
+    animation: nm-kenburns linear both;
+    animation-timeline: view(inline);
+  }
+}
+
+@keyframes nm-beam {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes nm-scene {
+  from {
+    opacity: 0.2;
+    transform: translateY(70px) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nm-kenburns {
+  from {
+    scale: 1.14;
+  }
+  to {
+    scale: 1;
+  }
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 62rem) {
   .nm-allies__row {
@@ -869,9 +1024,13 @@
     grid-template-columns: 1fr;
   }
 
-  .nm-exp__grid,
-  .nm-who {
+  .nm-who,
+  .nm-trust ul {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nm-trust li:nth-child(3) {
+    border-left: 0;
   }
 
   .nm-areas__index {
@@ -898,16 +1057,19 @@
     font-size: 4.1vw;
   }
 
-  .nm-exp__grid,
-  .nm-who {
+  .nm-who,
+  .nm-trust ul {
     grid-template-columns: 1fr;
   }
 
-  .nm-exp__grid li:nth-child(even) {
-    margin-top: 0;
+  .nm-trust li {
+    padding-inline: 0;
   }
 
-  .nm-exp__grid .nm-glow-card,
+  .nm-trust li + li {
+    border-left: 0;
+  }
+
   .nm-who .nm-glow-card {
     min-height: 12rem;
     gap: 1.5rem;

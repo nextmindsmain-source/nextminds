@@ -5,13 +5,13 @@ import {
   Automation,
   BusinessSuite,
   Company,
+  Creator,
   Customers,
   Experience,
   Hero,
   Partners,
   Portfolio,
   ProfessionalServices,
-  Ticker,
 } from "@/components/nextminds/home";
 import { Contact, Footer, Nav } from "@/components/nextminds/site";
 import { SmoothScroll } from "@/components/nextminds/smooth-scroll";
@@ -21,9 +21,9 @@ import { SITE_URL, organization, pageHead } from "@/lib/seo";
 export const Route = createFileRoute("/")({
   head: () =>
     pageHead({
-      title: "NextMinds | AI Agents, Web Design, Real Estate Media & Video",
+      title: "NEXTMINDS | Technology that grows with you",
       description:
-        "NextMinds Business Solutions in Ontario, Canada: AI agent development, web design, real estate media and video production from one team.",
+        "NEXTMINDS brings together business software, intelligent automation, digital creativity and professional services. Based in Niagara, Ontario.",
       path: "/",
       jsonLd: [
         organization,
@@ -48,13 +48,13 @@ function Index() {
       <Nav />
       <main className="nm-home">
         <Hero />
-        <Ticker />
         <Experience />
         <Areas />
         <BusinessSuite />
         <Automation />
         <Customers />
         <ProfessionalServices />
+        <Creator />
         <Portfolio />
         <Company />
         <Partners />

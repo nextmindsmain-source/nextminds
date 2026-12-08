@@ -5,17 +5,6 @@ export const SITE_URL = "https://nextminds-website.pages.dev";
 export const SITE_NAME = "NextMinds";
 export const DEFAULT_OG_IMAGE = "/assets/services/web.jpg";
 
-export const serviceSlugs = [
-  "digital-agency",
-  "real-estate-media",
-  "ai-agents-development",
-  "media-production",
-  "online-education",
-  "photo-video-portraiture",
-  "e-learning-platforms",
-  "e-commerce-services",
-] as const;
-
 export const abs = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path}`);
 
 export const organization = {
@@ -29,10 +18,8 @@ export const organization = {
   foundingDate: "2001",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "27 Bounty Avenue",
     addressLocality: "Thorold",
     addressRegion: "ON",
-    postalCode: "L2V 0H3",
     addressCountry: "CA",
   },
 };

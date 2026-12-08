@@ -1,18 +1,21 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 
-import { ServicePage, serviceHead } from "@/components/nextminds/pages";
-import { allServices } from "@/components/nextminds/site";
+// Old service URLs, kept working by sending them to their replacements.
+const moved: Record<string, string> = {
+  "ai-agents-development": "ai-automation",
+  "digital-agency": "web-design",
+  "real-estate-media": "real-estate",
+  "media-production": "media-production",
+  "online-education": "learning-solutions",
+  "e-learning-platforms": "learning-solutions",
+  "photo-video-portraiture": "media-production",
+  "e-commerce-services": "web-design",
+};
 
 export const Route = createFileRoute("/services/$slug")({
   loader: ({ params }) => {
-    if (!allServices.some((s) => s.slug === params.slug)) throw notFound();
-    return { slug: params.slug };
+    const page = moved[params.slug];
+    if (!page) throw notFound();
+    throw redirect({ to: "/$page", params: { page }, statusCode: 301 });
   },
-  head: ({ params }) => serviceHead(params.slug),
-  component: ServiceRoute,
 });
-
-function ServiceRoute() {
-  const { slug } = Route.useParams();
-  return <ServicePage slug={slug} />;
-}
