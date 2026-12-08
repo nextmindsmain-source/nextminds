@@ -181,10 +181,10 @@ export function Rise({
 
 const navLinks = [
   ["Home", "#"],
+  ["Solutions", "#solutions"],
   ["Services", "#services"],
+  ["Portfolio", "#portfolio"],
   ["About Us", "#about"],
-  ["Why Us", "#why"],
-  ["Testimonials", "#clients"],
 ] as const;
 
 export function Nav() {
@@ -236,7 +236,7 @@ export function Nav() {
   );
 }
 
-export function HeroActions() {
+export function SlideActions() {
   return (
     <>
       <Link className="nm-heroA" to="/contact">
@@ -252,152 +252,19 @@ export function HeroActions() {
   );
 }
 
-export function Services() {
-  const track = useRef<HTMLDivElement>(null);
-  const texts = useRef<(HTMLElement | null)[]>([]);
-  const layers = useRef<(HTMLElement | null)[]>([]);
-  const bars = useRef<(HTMLElement | null)[]>([]);
-  const counter = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const el = track.current;
-    if (!el) return;
-    const n = services.length;
-    const per = 0.9;
-    const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-    const mq = window.matchMedia("(max-width: 1024px)");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const pad = (v: number) => String(v).padStart(2, "0");
-
-    let current = 0;
-    let raf = 0;
-
-    const reset = () => {
-      [...texts.current, ...layers.current].forEach((node) => {
-        if (!node) return;
-        node.style.opacity = "";
-        node.style.transform = "";
-        node.style.pointerEvents = "";
-        node.style.zIndex = "";
-      });
-    };
-
-    const paint = (f: number) => {
-      services.forEach((_, i) => {
-        const d = i - f;
-        const t = texts.current[i];
-        const l = layers.current[i];
-        if (!t || !l) return;
-        const o = 1 - clamp(Math.abs(d) * 1.7);
-        t.style.opacity = String(o);
-        t.style.transform = `translate3d(0, ${d * 46}px, 0)`;
-        t.style.pointerEvents = o > 0.6 ? "auto" : "none";
-        l.style.opacity = String(1 - clamp(Math.abs(d) * 1.35));
-        l.style.transform = `translate3d(0, ${d * 9}%, 0) scale(${1 - Math.min(Math.abs(d), 1) * 0.06})`;
-        l.style.zIndex = d > 0 ? "1" : "2";
-        const b = bars.current[i];
-        if (b) b.style.transform = `scaleX(${clamp(f - i + 1)})`;
-      });
-      if (counter.current) counter.current.textContent = `${pad(Math.round(f) + 1)} / ${pad(n)}`;
-    };
-
-    const target = () => {
-      const span = (n - 1) * per * window.innerHeight;
-      return clamp(-el.getBoundingClientRect().top / span) * (n - 1);
-    };
-
-    // Eased follow loop: glides toward the scroll position so the pinned
-    // transitions feel fluid rather than stepping with the wheel.
-    const tick = () => {
-      if (mq.matches || reduced) {
-        reset();
-        raf = 0;
-        return;
-      }
-      const goal = target();
-      current += (goal - current) * 0.12;
-      if (Math.abs(goal - current) < 0.0005) current = goal;
-      paint(current);
-      raf = requestAnimationFrame(tick);
-    };
-
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          if (!raf) {
-            current = target();
-            raf = requestAnimationFrame(tick);
-          }
-        } else if (raf) {
-          cancelAnimationFrame(raf);
-          raf = 0;
-        }
-      },
-      { rootMargin: "100% 0px 100% 0px" },
-    );
-    io.observe(el);
-    paint(0);
-
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, []);
-
+export function HeroActions() {
   return (
-    <section className="nm-work" id="services">
-      <div aria-hidden="true" className="nm-work__glow" />
-      <div className="nm-work__track" ref={track} style={{ "--n": services.length, "--per": 0.9 } as React.CSSProperties}>
-        <div className="nm-work__stage">
-          <div className="nm-work__texts">
-            {services.map((s, i) => (
-              <article className="nm-work__text" key={s.name} ref={(node) => { texts.current[i] = node; }}>
-                <span className="nm-work__meta">
-                  <i /> 0{i + 1} / {s.category}
-                </span>
-                <h3 className="nm-work__name">{s.name}</h3>
-                <p className="nm-work__lead">{s.lead}</p>
-                <p className="nm-work__desc">{s.text}</p>
-                <ul className="nm-work__chips">
-                  {s.features.map((f) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </ul>
-                <div className="nm-work__actions">
-                  <Link className="nm-work__btn nm-work__btn--solid" params={{ slug: s.slug }} to="/services/$slug">
-                    Explore {s.short} <Arrow size={16} />
-                  </Link>
-                  <Link className="nm-work__btn nm-work__btn--ghost" to="/contact">
-                    Start a project
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
-
-          <div className="nm-work__right">
-            <div aria-hidden="true" className="nm-work__media">
-              {services.map((s, i) => (
-                <div className="nm-work__layer" key={s.image} ref={(node) => { layers.current[i] = node; }}>
-                  <img alt="" decoding="async" draggable={false} loading="lazy" src={s.image} />
-                </div>
-              ))}
-            </div>
-            <div className="nm-work__nav">
-              <span ref={counter}>01 / 0{services.length}</span>
-              <div className="nm-work__bars">
-                {services.map((s, i) => (
-                  <span key={s.name}>
-                    <b ref={(node) => { bars.current[i] = node; }} />
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="nm-work__spacer" />
-      </div>
-    </section>
+    <>
+      <a className="nm-heroA" href="#solutions">
+        <span className="nm-heroA__l">
+          <span>Explore Our Solutions</span>
+          <span aria-hidden="true">Explore Our Solutions</span>
+        </span>
+      </a>
+      <Link className="nm-heroB" to="/contact">
+        Book a Free Discovery Meeting <Arrow />
+      </Link>
+    </>
   );
 }
 
@@ -621,7 +488,6 @@ export function Faq() {
 }
 
 export function Contact() {
-  const { cta } = useHome();
   return (
     <section className="nm-section nm-section--contact" id="contact">
       <div className="nm-cta">
@@ -630,23 +496,23 @@ export function Contact() {
         <div aria-hidden="true" className="nm-cta__orb nm-cta__orb--b" />
 
         <Rise className="nm-cta__inner">
-          <p className="nm-cta__badge">
-            <i /> {cta.badge}
-          </p>
           <h2 className="nm-cta__title">
-            {cta.title} <span>{cta.accent}</span>
+            Let&rsquo;s build <span>what&rsquo;s next.</span>
           </h2>
-          <p className="nm-cta__lede">{cta.lede}</p>
+          <p className="nm-cta__lede">
+            Tell us where you want your business or organization to go. We&rsquo;ll help you identify the right starting
+            point, whether it&rsquo;s a website, a connected business platform, intelligent automation or a custom project.
+          </p>
           <div className="nm-cta__actions">
             <Link className="nm-pill" to="/contact">
-              Let&rsquo;s Talk
+              Book a Free 30-Minute Discovery Meeting
               <i>
                 <Arrow size={20} />
               </i>
             </Link>
-            <a className="nm-cta__ghost" href="tel:+12896901777">
-              Call {PHONE}
-            </a>
+            <Link className="nm-cta__ghost" to="/contact">
+              Contact Us
+            </Link>
           </div>
         </Rise>
       </div>

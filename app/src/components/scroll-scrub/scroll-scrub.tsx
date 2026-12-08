@@ -14,6 +14,7 @@ export interface ScrollScrubScene {
   mobilePoster?: string;
   clip: string;
   mobileClip?: string;
+  subtitle?: string;
   title: string;
   body: string;
   kicker?: string;
@@ -705,6 +706,9 @@ export function ScrollScrub({
                   <Heading className="scroll-scrub__title">
                     {scene.title}
                   </Heading>
+                  {scene.subtitle ? (
+                    <p className="scroll-scrub__subtitle">{scene.subtitle}</p>
+                  ) : null}
                   <p className="scroll-scrub__body">{scene.body}</p>
                   {scene.tags?.length ? (
                     <ul className="scroll-scrub__tags">
