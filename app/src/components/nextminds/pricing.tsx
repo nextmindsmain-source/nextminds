@@ -11,7 +11,7 @@ import "./pricing.css";
 const BASE = 145;
 const SETUP = 145;
 
-const included: [string, string[]][] = [
+export const included: [string, string[]][] = [
   [
     "Customer & sales management",
     [
@@ -52,7 +52,7 @@ const included: [string, string[]][] = [
   ],
 ];
 
-const addOns: [string, string, number][] = [
+export const addOns: [string, string, number][] = [
   [
     "Digital Advertising Hub",
     "Create and manage online ad campaigns in one place. Advertising spend is separate.",
@@ -88,7 +88,7 @@ const addOns: [string, string, number][] = [
 
 type Rate = [service: string, price: string, per: string];
 
-const rates: { id: string; heading: string; intro?: string; rows: Rate[]; note?: string }[] = [
+export const rates: { id: string; heading: string; intro?: string; rows: Rate[]; note?: string }[] = [
   {
     id: "usage",
     heading: "Additional usage and services",
@@ -132,29 +132,30 @@ const rates: { id: string; heading: string; intro?: string; rows: Rate[]; note?:
   },
 ];
 
-const aiPlans: [string, number][] = [
+export const aiPlans: [string, number][] = [
   ["No AI subscription", 0],
   ["AI Business Assistant — Growth", 95],
   ["AI Business Assistant — Unlimited", 185],
 ];
 
-const monthlyExtras: [string, number][] = [
+export const monthlyExtras: [string, number][] = [
   ["Managed WordPress Hosting", 19],
   ["WhatsApp Business Connect", 19],
   ["Local Business Phone Number", 4],
   ["Toll-Free Business Phone Number", 7],
 ];
 
-const LISTING = 85;
+export const LISTING = 85;
 
-const money = (n: number) =>
+export const money = (n: number) =>
   new Intl.NumberFormat("en-CA", {
     style: "currency",
     currency: "CAD",
     currencyDisplay: "narrowSymbol",
   }).format(n);
 
-function Calculator() {
+/** Estimate state and totals, shared by both pricing designs. */
+export function useEstimate() {
   const [ai, setAi] = useState(0);
   const [extras, setExtras] = useState<string[]>([]);
   const [listing, setListing] = useState(false);
@@ -196,6 +197,64 @@ function Calculator() {
       requestAnimationFrame(() => field.current?.select());
     }
   };
+
+  return {
+    ai,
+    setAi,
+    extras,
+    setExtras,
+    listing,
+    setListing,
+    status,
+    manual,
+    field,
+    monthly,
+    oneTime,
+    initial,
+    change,
+    copy,
+  };
+}
+
+export function EstimateSummary({ estimate }: { estimate: ReturnType<typeof useEstimate> }) {
+  const { monthly, oneTime, initial, status, manual, field, copy } = estimate;
+  return (
+    <aside className="nm-calc__total">
+      <p className="nm-label">Your subscription estimate</p>
+      <dl>
+        <div>
+          <dt>Monthly subscription</dt>
+          <dd>{money(monthly)}</dd>
+        </div>
+        <div>
+          <dt>One-time charges</dt>
+          <dd>{money(oneTime)}</dd>
+        </div>
+      </dl>
+      <p>Total initial payment (CAD)</p>
+      <output aria-live="polite" className="nm-price__figure">
+        {money(initial)}
+      </output>
+      <p>Excludes applicable taxes and usage-based charges.</p>
+      <button className="nm-work__btn nm-work__btn--solid" onClick={copy} type="button">
+        Copy subscription estimate
+      </button>
+      <p className="nm-calc__status" role="status">
+        {status}
+      </p>
+      {manual ? (
+        <textarea aria-label="Subscription estimate for manual copying" readOnly ref={field} value={manual} />
+      ) : null}
+      <a className="nm-work__btn nm-work__btn--ghost" href="/contact#inquiry">
+        Discuss Your Options
+      </a>
+    </aside>
+  );
+}
+
+function Calculator() {
+  const estimate = useEstimate();
+  const { ai, setAi, extras, setExtras, listing, setListing, monthly, initial, change } = estimate;
 
   return (
     <div className="nm-calc">
@@ -267,41 +326,7 @@ function Calculator() {
         </span>
       </p>
 
-      <aside className="nm-calc__total">
-        <p className="nm-label">Your subscription estimate</p>
-        <dl>
-          <div>
-            <dt>Monthly subscription</dt>
-            <dd>{money(monthly)}</dd>
-          </div>
-          <div>
-            <dt>One-time charges</dt>
-            <dd>{money(oneTime)}</dd>
-          </div>
-        </dl>
-        <p>Total initial payment (CAD)</p>
-        <output aria-live="polite" className="nm-price__figure">
-          {money(initial)}
-        </output>
-        <p>Excludes applicable taxes and usage-based charges.</p>
-        <button className="nm-work__btn nm-work__btn--solid" onClick={copy} type="button">
-          Copy subscription estimate
-        </button>
-        <p className="nm-calc__status" role="status">
-          {status}
-        </p>
-        {manual ? (
-          <textarea
-            aria-label="Subscription estimate for manual copying"
-            readOnly
-            ref={field}
-            value={manual}
-          />
-        ) : null}
-        <a className="nm-work__btn nm-work__btn--ghost" href="/contact#inquiry">
-          Discuss Your Options
-        </a>
-      </aside>
+      <EstimateSummary estimate={estimate} />
       <noscript>
         <p className="nm-price__note">
           Enable JavaScript to use the interactive calculator. All prices are listed above.

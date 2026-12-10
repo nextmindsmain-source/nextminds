@@ -16,6 +16,7 @@ import { Route as AppRouteImport } from './routes/app'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PricingV2RouteImport } from './routes/pricing-v2'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -62,6 +63,11 @@ const LoginRoute = LoginRouteImport.update({
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingV2Route = PricingV2RouteImport.update({
+  id: '/pricing-v2',
+  path: '/pricing-v2',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -133,6 +139,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
+  '/pricing-v2': typeof PricingV2Route
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
+  '/pricing-v2': typeof PricingV2Route
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -175,6 +183,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/login': typeof LoginRoute
   '/pricing': typeof PricingRoute
+  '/pricing-v2': typeof PricingV2Route
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
@@ -198,6 +207,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/login'
     | '/pricing'
+    | '/pricing-v2'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/admin/analytics'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/login'
     | '/pricing'
+    | '/pricing-v2'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/admin/analytics'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/login'
     | '/pricing'
+    | '/pricing-v2'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/admin/analytics'
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   LoginRoute: typeof LoginRoute
   PricingRoute: typeof PricingRoute
+  PricingV2Route: typeof PricingV2Route
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BlogSlugRoute: typeof BlogSlugRoute
@@ -317,6 +330,13 @@ declare module '@tanstack/react-router' {
       path: '/pricing'
       fullPath: '/pricing'
       preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing-v2': {
+      id: '/pricing-v2'
+      path: '/pricing-v2'
+      fullPath: '/pricing-v2'
+      preLoaderRoute: typeof PricingV2RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -436,6 +456,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   LoginRoute: LoginRoute,
   PricingRoute: PricingRoute,
+  PricingV2Route: PricingV2Route,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BlogSlugRoute: BlogSlugRoute,
