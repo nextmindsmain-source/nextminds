@@ -1,0 +1,488 @@
+/* Pricing page. Brand tokens come from site.css. */
+
+body:has(.nm-price) .nm-nav {
+  background: var(--nm-deep);
+}
+
+.nm-price section[id] {
+  scroll-margin-top: 7.5rem;
+}
+
+/* ---------- opening ---------- */
+.nm-price-hero {
+  padding: 8.5rem var(--nm-pad) clamp(3rem, 6vw, 5rem);
+  background: radial-gradient(60rem 30rem at 80% 20%, color-mix(in srgb, var(--nm-accent) 16%, transparent), transparent);
+}
+
+.nm-price-hero > .nm-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: clamp(2rem, 6vw, 5rem);
+  align-items: center;
+}
+
+.nm-plan {
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border: 1px solid color-mix(in srgb, var(--nm-accent) 55%, transparent);
+  border-radius: 22px;
+  background: var(--nm-surface);
+  box-shadow: 0 30px 70px -30px color-mix(in srgb, var(--nm-accent) 45%, transparent);
+}
+
+.nm-plan h2 {
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.nm-plan p {
+  margin: 0;
+  color: var(--nm-muted);
+}
+
+.nm-plan .nm-label {
+  margin-bottom: 0.9rem;
+  color: var(--nm-accent);
+}
+
+.nm-plan .nm-price__figure {
+  margin: 0.8rem 0;
+  color: var(--nm-ink);
+}
+
+.nm-plan div {
+  margin-top: 1.4rem;
+  padding-top: 1.2rem;
+  border-top: 1px solid var(--nm-line);
+}
+
+.nm-price__figure {
+  display: block;
+  font-size: clamp(2.6rem, 5vw, 3.8rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.nm-price__figure small {
+  color: var(--nm-muted);
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* ---------- section jump bar ---------- */
+.nm-jump {
+  position: sticky;
+  z-index: 20;
+  top: 4.5rem;
+  display: flex;
+  justify-content: safe center;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.65rem var(--nm-pad);
+  border-block: 1px solid color-mix(in srgb, var(--nm-line) 60%, transparent);
+  background: var(--nm-deep);
+  scrollbar-width: none;
+}
+
+.nm-jump a {
+  flex: none;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--nm-line);
+  border-radius: 999px;
+  color: var(--nm-muted);
+  font-size: 0.88rem;
+}
+
+.nm-jump a:hover {
+  border-color: var(--nm-accent);
+  color: var(--nm-ink);
+}
+
+/* ---------- cards ---------- */
+.nm-price .nm-section {
+  padding-top: clamp(3.5rem, 6vw, 6rem);
+  padding-bottom: clamp(3.5rem, 6vw, 6rem);
+}
+
+.nm-price .nm-pg__title {
+  margin-bottom: 1rem;
+}
+
+.nm-price__card {
+  padding: 1.5rem;
+  border: 1px solid var(--nm-line);
+  border-radius: var(--nm-r);
+  background: color-mix(in srgb, var(--nm-surface) 55%, transparent);
+}
+
+.nm-price__card h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.nm-price__card p {
+  margin: 0;
+  color: var(--nm-muted);
+  line-height: 1.6;
+}
+
+.nm-price__card > b,
+.nm-addons b {
+  color: var(--nm-accent);
+  font-size: 1.7rem;
+  white-space: nowrap;
+}
+
+.nm-price__card b small {
+  color: var(--nm-muted);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.nm-included {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.nm-included ul,
+.nm-addons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nm-included li {
+  display: flex;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+  color: var(--nm-muted);
+  line-height: 1.45;
+}
+
+.nm-included svg {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--nm-accent);
+}
+
+.nm-addons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.nm-addons li {
+  display: flex;
+  flex: 1 1 16rem;
+  flex-direction: column;
+}
+
+.nm-addons p {
+  flex: 1;
+  margin-bottom: 1.2rem;
+}
+
+.nm-price__note {
+  max-width: 80ch;
+  margin: 1.2rem 0 0;
+  color: var(--nm-muted);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+
+.nm-price__sub {
+  margin: 3.5rem 0 1.2rem;
+  font-size: clamp(1.5rem, 2.4vw, 2rem);
+}
+
+.nm-onetime {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2rem;
+}
+
+.nm-onetime p {
+  max-width: 70ch;
+}
+
+/* ---------- rate tables ---------- */
+.nm-rates > .nm-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+}
+
+.nm-rates + .nm-rates {
+  border-top: 1px solid color-mix(in srgb, var(--nm-line) 55%, transparent);
+}
+
+.nm-rates table {
+  width: 100%;
+  border: 1px solid var(--nm-line);
+  border-spacing: 0;
+  border-radius: var(--nm-r);
+  overflow: hidden;
+  text-align: left;
+}
+
+.nm-rates th,
+.nm-rates td {
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--nm-line) 65%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.nm-rates th {
+  background: var(--nm-surface);
+  color: var(--nm-accent);
+  font-family: var(--nm-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.nm-rates tr:last-child td {
+  border-bottom: 0;
+}
+
+.nm-rates :is(th, td):nth-child(2) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.nm-rates td:nth-child(2) {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.nm-rates td:last-child {
+  color: var(--nm-muted);
+}
+
+/* ---------- calculator ---------- */
+.nm-calc {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 1.5rem;
+  align-items: start;
+  margin-top: 2rem;
+}
+
+.nm-calc__form fieldset {
+  min-width: 0;
+  margin: 0 0 1.8rem;
+  padding: 0;
+  border: 0;
+}
+
+.nm-calc__form fieldset fieldset {
+  margin: 0.8rem 0;
+}
+
+.nm-calc__form legend {
+  margin-bottom: 0.6rem;
+  color: var(--nm-accent);
+  font-family: var(--nm-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.nm-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  min-height: 3.4rem;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--nm-line);
+  border-radius: var(--nm-r);
+}
+
+.nm-choice span {
+  flex: 1;
+}
+
+.nm-choice strong {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+label.nm-choice {
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+label.nm-choice:hover,
+label.nm-choice:has(:checked) {
+  border-color: var(--nm-accent);
+}
+
+label.nm-choice:has(:checked) {
+  background: color-mix(in srgb, var(--nm-accent) 14%, transparent);
+}
+
+.nm-choice input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--nm-accent);
+}
+
+.nm-calc__total {
+  position: sticky;
+  top: 8.5rem;
+  padding: clamp(1.4rem, 3vw, 2rem);
+  border: 1px solid color-mix(in srgb, var(--nm-accent) 55%, transparent);
+  border-radius: 22px;
+  background: var(--nm-surface);
+}
+
+.nm-calc__total p {
+  margin: 0 0 0.6rem;
+  color: var(--nm-muted);
+}
+
+.nm-calc__total .nm-label {
+  color: var(--nm-accent);
+}
+
+.nm-calc__total dl {
+  margin: 0 0 1.2rem;
+}
+
+.nm-calc__total dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--nm-line);
+}
+
+.nm-calc__total dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.nm-calc__total .nm-price__figure {
+  margin-bottom: 0.6rem;
+}
+
+.nm-calc__total .nm-work__btn {
+  justify-content: center;
+  width: 100%;
+  margin-top: 0.4rem;
+  border-width: 1px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.nm-calc__total button.nm-work__btn {
+  border: 0;
+}
+
+.nm-calc__total .nm-calc__status {
+  min-height: 1.5em;
+  margin: 0.4rem 0 0;
+  font-size: 0.88rem;
+}
+
+.nm-calc__total textarea {
+  width: 100%;
+  min-height: 11rem;
+  margin-bottom: 0.6rem;
+  padding: 0.7rem;
+  border: 1px solid var(--nm-line);
+  border-radius: 8px;
+  background: var(--nm-ground);
+  color: var(--nm-ink);
+  font: inherit;
+}
+
+.nm-calc__bar {
+  display: none;
+}
+
+.nm-price__fine {
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--nm-line);
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 70rem) {
+  .nm-included {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 56rem) {
+  .nm-price-hero > .nm-wrap,
+  .nm-rates > .nm-wrap,
+  .nm-calc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nm-jump {
+    justify-content: flex-start;
+  }
+
+  .nm-calc__total {
+    position: static;
+  }
+
+  .nm-calc__bar {
+    position: sticky;
+    z-index: 5;
+    bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--nm-accent);
+    border-radius: var(--nm-r);
+    background: var(--nm-surface);
+    color: var(--nm-muted);
+    font-size: 0.85rem;
+  }
+
+  .nm-calc__bar b {
+    color: var(--nm-ink);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (max-width: 36rem) {
+  .nm-included {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nm-onetime {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .nm-rates th,
+  .nm-rates td {
+    padding: 0.7rem 0.55rem;
+    font-size: 0.85rem;
+  }
+
+  .nm-rates th {
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+  }
+}

@@ -14,6 +14,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const paths = [
           "/",
           "/blog",
+          "/pricing",
           // Resources stays unlisted until it has real articles or demos to show.
           ...pageCopy.filter((page) => page.slug !== "resources").map((page) => `/${page.slug}`),
           ...posts.map((p) => `/blog/${p.slug}`),

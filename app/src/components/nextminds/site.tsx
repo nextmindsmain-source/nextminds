@@ -215,6 +215,7 @@ const menus: { label: string; to: string; items?: [string, string][] }[] = [
       ["NEXTMINDS Real Estate Platform", "/real-estate-platform"],
     ],
   },
+  { label: "Pricing", to: "/pricing" },
   { label: "Portfolio", to: "/portfolio" },
   { label: "About Us", to: "/about" },
 ];
