@@ -3,7 +3,6 @@ import {
   ArrowSquareOut,
   BookmarkSimple,
   CaretDown,
-  ChatTeardropText,
   CheckCircle,
   Circle,
   List,
@@ -24,7 +23,7 @@ import { supabase } from "@/lib/supabase";
 import { signOut, useAdminData } from "./data";
 import { googleToken } from "./google";
 import { useBookmarks, useStored, useTheme } from "./prefs";
-import { initials, useToast } from "./ui";
+import { initials } from "./ui";
 
 export const pageNames: Record<string, string> = {
   "/admin": "Dashboard",
@@ -121,7 +120,7 @@ function Search() {
         </select>
         <CaretDown aria-hidden size={12} />
       </label>
-      <MagnifyingGlass aria-hidden size={18} />
+      <MagnifyingGlass aria-hidden size={16} />
       <input
         aria-label="Search"
         onChange={(e) => {
@@ -246,7 +245,7 @@ function Health() {
       button={
         <>
           <i className={`nma-health__dot is-${state}`} />
-          <Pulse size={20} />
+          <Pulse size={17} />
         </>
       }
       className="nma-pop--health"
@@ -257,11 +256,11 @@ function Health() {
   );
 }
 
-// ── Notes and feedback ──────────────────────────────────────────────────────
+// ── Notes ──────────────────────────────────────────────────────
 function Notes() {
   const [notes, setNotes] = useStored("nma-notes", "");
   return (
-    <Popover button={<NotePencil size={20} />} label="Quick notes">
+    <Popover button={<NotePencil size={17} />} label="Quick notes">
       {() => (
         <>
           <header className="nma-pop__head">
@@ -272,37 +271,6 @@ function Notes() {
         </>
       )}
     </Popover>
-  );
-}
-
-function FeedbackForm({ close }: { close: () => void }) {
-  const { createTask } = useAdminData();
-  const toast = useToast();
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const send = async () => {
-    if (!text.trim()) return;
-    setBusy(true);
-    try {
-      await createTask({ title: `Feedback: ${text.trim().slice(0, 180)}`, description: text.trim(), tag: "feedback" });
-      toast("Saved to Tasks with the tag “feedback”.");
-      close();
-    } catch (e) {
-      toast(e instanceof Error ? e.message : "Could not save feedback.", "err");
-      setBusy(false);
-    }
-  };
-  return (
-    <>
-      <header className="nma-pop__head">
-        <b>Share feedback</b>
-        <small>Becomes a task</small>
-      </header>
-      <textarea autoFocus onChange={(e) => setText(e.target.value)} placeholder="What should be better?" rows={5} value={text} />
-      <button className="nma-btn nma-btn--primary nma-btn--block" disabled={busy || !text.trim()} onClick={() => void send()} type="button">
-        Send
-      </button>
-    </>
   );
 }
 
@@ -365,18 +333,6 @@ export function Header({ onMenu }: { onMenu: () => void }) {
         <Search />
         <div className="nma-head__actions">
           <Notes />
-          <Popover
-            button={
-              <>
-                <ChatTeardropText size={18} />
-                <span>Share feedback</span>
-              </>
-            }
-            className="nma-pop--feedback"
-            label="Share feedback"
-          >
-            {(close) => <FeedbackForm close={close} />}
-          </Popover>
           <Health />
           <div className="nma-pop">
             <button
@@ -386,7 +342,7 @@ export function Header({ onMenu }: { onMenu: () => void }) {
               title={theme === "dark" ? "Light theme" : "Dark theme"}
               type="button"
             >
-              {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+              {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
             </button>
           </div>
           <Popover

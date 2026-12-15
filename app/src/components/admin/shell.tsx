@@ -69,7 +69,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
               const active = exact ? path === to || path === `${to}/` : path.startsWith(to);
               return (
                 <Link className={active ? "is-active" : ""} key={to} onClick={onClose} title={label} to={to}>
-                  <Icon aria-hidden size={22} weight={active ? "fill" : "duotone"} />
+                  <Icon aria-hidden size={19} weight={active ? "fill" : "duotone"} />
                   <span className="nma-side__text">{label}</span>
                   {to === "/admin/enquiries" && fresh > 0 ? <b className="nma-badge">{fresh}</b> : null}
                 </Link>

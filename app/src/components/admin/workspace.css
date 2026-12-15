@@ -278,12 +278,6 @@
   background: var(--nma-panel2);
 }
 
-.nma-app .nma-pop--feedback .nma-pop__btn {
-  background: linear-gradient(135deg, #00a1d6, #0a7fb0);
-  color: #fff;
-  font-weight: 600;
-}
-
 .nma-pop__panel {
   right: 0;
   display: grid;
@@ -1041,7 +1035,6 @@ i.is-rest {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .nma-pop--feedback .nma-pop__btn span,
   .nma-head__who {
     display: none;
   }
@@ -1119,4 +1112,98 @@ i.is-rest {
 .nma-chat__empty h2,
 .nma-panelhead h2 {
   font-size: 1.1rem;
+}
+
+/* ---------- compact header and menu ---------- */
+.nma-app {
+  --rail: 3.9rem;
+}
+
+.nma-app .nma-side {
+  padding: 0.7rem 0.55rem;
+}
+
+.nma-app .nma-side:is(:hover, :focus-within) {
+  width: 14rem;
+}
+
+.nma-app .nma-side__top {
+  padding-bottom: 0.6rem;
+}
+
+.nma-side__mark {
+  width: 2.75rem;
+  height: 2.4rem;
+  border-radius: 0.7rem;
+  font-size: 0.85rem;
+}
+
+.nma-app .nma-side__logo img {
+  width: 6.8rem;
+}
+
+.nma-app .nma-side__label {
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.5rem 0.25rem;
+  font-size: 0.65rem;
+}
+
+.nma-app .nma-side__nav a {
+  gap: 0.75rem;
+  height: 2.4rem;
+  padding: 0 0.75rem;
+  font-size: 0.86rem;
+}
+
+.nma-head__row {
+  gap: 0.5rem;
+  padding-top: 0.45rem;
+  padding-bottom: 0.45rem;
+}
+
+.nma-search {
+  max-width: 34rem;
+  height: 2.25rem;
+  gap: 0.45rem;
+  border-radius: 0.65rem;
+  font-size: 0.85rem;
+}
+
+.nma-search kbd {
+  font-size: 0.68rem;
+}
+
+.nma-app .nma-pop__btn {
+  min-width: 2.1rem;
+  min-height: 2.1rem;
+  padding: 0 0.4rem;
+}
+
+.nma-head .nma-avatar {
+  width: 1.8rem;
+  height: 1.8rem;
+  font-size: 0.72rem;
+}
+
+.nma-head__who {
+  font-size: 0.82rem;
+}
+
+.nma-head__who small {
+  font-size: 0.68rem;
+}
+
+.nma-marks {
+  gap: 0.45rem;
+  padding-bottom: 0.4rem;
+  font-size: 0.76rem;
+}
+
+.nma-app .nma-marks__add {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.nma-app .nma-marks li button {
+  min-height: 1.6rem;
 }
