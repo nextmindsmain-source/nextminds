@@ -156,7 +156,7 @@ export function JarvisPage() {
             <li>
               In the <code>app</code> folder, create a file named <code>.env</code> containing <code>OPENROUTER_API_KEY=your-key</code>. Git ignores this file.
             </li>
-            <li>Restart the site. On a published site, add the same name as a secret on your host.</li>
+            <li>Restart the site. On the live site, add <code>OPENROUTER_API_KEY</code> as a secret in Cloudflare (Workers &amp; Pages, your project, Settings, Variables and Secrets) and redeploy.</li>
           </ol>
         </div>
       ) : null}
