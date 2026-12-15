@@ -28,6 +28,8 @@ import { initials } from "./ui";
 export const pageNames: Record<string, string> = {
   "/admin": "Dashboard",
   "/admin/projects": "Projects",
+  "/admin/docs": "Docs",
+  "/admin/brain": "Brain",
   "/admin/tasks": "All tasks",
   "/admin/insights": "Insights",
   "/admin/jarvis": "JARVIS",

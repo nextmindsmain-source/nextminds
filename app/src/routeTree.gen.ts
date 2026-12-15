@@ -21,7 +21,9 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
+import { Route as AdminBrainRouteImport } from './routes/admin.brain'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
+import { Route as AdminDocsRouteImport } from './routes/admin.docs'
 import { Route as AdminEnquiriesRouteImport } from './routes/admin.enquiries'
 import { Route as AdminInsightsRouteImport } from './routes/admin.insights'
 import { Route as AdminJarvisRouteImport } from './routes/admin.jarvis'
@@ -94,9 +96,19 @@ const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
   path: '/analytics',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminBrainRoute = AdminBrainRouteImport.update({
+  id: '/brain',
+  path: '/brain',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminContentRoute = AdminContentRouteImport.update({
   id: '/content',
   path: '/content',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDocsRoute = AdminDocsRouteImport.update({
+  id: '/docs',
+  path: '/docs',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminEnquiriesRoute = AdminEnquiriesRouteImport.update({
@@ -167,7 +179,9 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/brain': typeof AdminBrainRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/docs': typeof AdminDocsRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/insights': typeof AdminInsightsRoute
   '/admin/jarvis': typeof AdminJarvisRoute
@@ -192,7 +206,9 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/brain': typeof AdminBrainRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/docs': typeof AdminDocsRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/insights': typeof AdminInsightsRoute
   '/admin/jarvis': typeof AdminJarvisRoute
@@ -219,7 +235,9 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
+  '/admin/brain': typeof AdminBrainRoute
   '/admin/content': typeof AdminContentRoute
+  '/admin/docs': typeof AdminDocsRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/insights': typeof AdminInsightsRoute
   '/admin/jarvis': typeof AdminJarvisRoute
@@ -247,7 +265,9 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/admin/analytics'
+    | '/admin/brain'
     | '/admin/content'
+    | '/admin/docs'
     | '/admin/enquiries'
     | '/admin/insights'
     | '/admin/jarvis'
@@ -272,7 +292,9 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/admin/analytics'
+    | '/admin/brain'
     | '/admin/content'
+    | '/admin/docs'
     | '/admin/enquiries'
     | '/admin/insights'
     | '/admin/jarvis'
@@ -298,7 +320,9 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/admin/analytics'
+    | '/admin/brain'
     | '/admin/content'
+    | '/admin/docs'
     | '/admin/enquiries'
     | '/admin/insights'
     | '/admin/jarvis'
@@ -415,11 +439,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAnalyticsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/brain': {
+      id: '/admin/brain'
+      path: '/brain'
+      fullPath: '/admin/brain'
+      preLoaderRoute: typeof AdminBrainRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/content': {
       id: '/admin/content'
       path: '/content'
       fullPath: '/admin/content'
       preLoaderRoute: typeof AdminContentRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/docs': {
+      id: '/admin/docs'
+      path: '/docs'
+      fullPath: '/admin/docs'
+      preLoaderRoute: typeof AdminDocsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/enquiries': {
@@ -504,7 +542,9 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  AdminBrainRoute: typeof AdminBrainRoute
   AdminContentRoute: typeof AdminContentRoute
+  AdminDocsRoute: typeof AdminDocsRoute
   AdminEnquiriesRoute: typeof AdminEnquiriesRoute
   AdminInsightsRoute: typeof AdminInsightsRoute
   AdminJarvisRoute: typeof AdminJarvisRoute
@@ -518,7 +558,9 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAnalyticsRoute: AdminAnalyticsRoute,
+  AdminBrainRoute: AdminBrainRoute,
   AdminContentRoute: AdminContentRoute,
+  AdminDocsRoute: AdminDocsRoute,
   AdminEnquiriesRoute: AdminEnquiriesRoute,
   AdminInsightsRoute: AdminInsightsRoute,
   AdminJarvisRoute: AdminJarvisRoute,

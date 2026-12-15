@@ -1,5 +1,5 @@
 // JARVIS: your own assistant, running on OpenRouter's free models.
-import { ArrowUp, BookmarkSimple, Plus, Robot } from "@phosphor-icons/react";
+import { ArrowUp, BookmarkSimple, Microphone, Plus, Robot, SpeakerHigh, SpeakerSlash, Stop } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { type FreeModel, jarvisChat, jarvisModels, jarvisStatus } from "@/lib/api/jarvis.functions";
@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 
 import { useAdminData } from "./data";
 import { localDay, useBookmarks, useStored } from "./prefs";
+import { VoiceOrb, useVoice } from "./voice";
 
 type Message = { role: "user" | "assistant"; content: string; model?: string };
 const EMPTY: Message[] = [];
@@ -25,6 +26,13 @@ export function JarvisPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const end = useRef<HTMLDivElement>(null);
+  const [voiceOn, setVoiceOn] = useStored("nma-jarvis-voice", true);
+  const sendRef = useRef<(t: string) => Promise<string | undefined>>(async () => undefined);
+  const voice = useVoice({
+    onFinal: (said) => {
+      void sendRef.current(said).then((reply) => (reply && voiceOn ? voice.speak(reply) : voice.setMode("idle")));
+    },
+  });
   const { has, toggle } = useBookmarks();
 
   useEffect(() => {
@@ -52,8 +60,8 @@ export function JarvisPage() {
     return `\n\nOpen tasks:\n${open || "none"}\n\nLatest website enquiries:\n${latest || "none"}`.slice(0, 3400);
   };
 
-  const send = async (content: string) => {
-    if (!content.trim() || busy) return;
+  const send = async (content: string): Promise<string | undefined> => {
+    if (!content.trim() || busy) return undefined;
     const history = [...messages, { role: "user" as const, content: content.trim() }];
     setMessages(history);
     setText("");
@@ -66,12 +74,16 @@ export function JarvisPage() {
         data: { token, model, system, messages: history.slice(-20).map(({ role, content: c }) => ({ role, content: c })) },
       });
       setMessages([...history, { role: "assistant", content: res.reply, model: res.model }]);
+      return res.reply;
     } catch (e) {
       setError(e instanceof Error ? e.message : "JARVIS could not answer.");
+      return undefined;
     } finally {
       setBusy(false);
     }
   };
+
+  sendRef.current = send;
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -126,6 +138,46 @@ export function JarvisPage() {
           </ol>
         </div>
       ) : null}
+
+      <div className="nma-card nma-voice">
+        <VoiceOrb level={voice.level} mode={busy && voice.mode === "idle" ? "thinking" : voice.mode} />
+        <p aria-live="polite" className="nma-voice__status">
+          {voice.mode === "listening"
+            ? voice.heard || "Listening…"
+            : voice.mode === "thinking" || busy
+              ? "Thinking…"
+              : voice.mode === "speaking"
+                ? "Speaking…"
+                : voice.problem || (voice.supported ? "Press Talk and speak to JARVIS." : "Voice input needs Chrome, Edge or Safari. You can still type below.")}
+        </p>
+        <div className="nma-voice__buttons">
+          {voice.mode === "listening" ? (
+            <button className="nma-btn nma-btn--primary" onClick={voice.stopListening} type="button">
+              <Stop size={18} weight="fill" /> Stop
+            </button>
+          ) : voice.mode === "speaking" ? (
+            <button className="nma-btn nma-btn--primary" onClick={voice.stopSpeaking} type="button">
+              <Stop size={18} weight="fill" /> Stop speaking
+            </button>
+          ) : (
+            <button className="nma-btn nma-btn--primary" disabled={busy || !voice.supported} onClick={() => void voice.listen()} type="button">
+              <Microphone size={18} weight="fill" /> Talk
+            </button>
+          )}
+          <button
+            aria-pressed={voiceOn}
+            className="nma-btn"
+            disabled={!voice.canSpeak}
+            onClick={() => {
+              if (voiceOn) voice.stopSpeaking();
+              setVoiceOn(!voiceOn);
+            }}
+            type="button"
+          >
+            {voiceOn ? <SpeakerHigh size={18} /> : <SpeakerSlash size={18} />} Voice {voiceOn ? "on" : "off"}
+          </button>
+        </div>
+      </div>
 
       <div className="nma-card nma-chat">
         <div aria-live="polite" className="nma-chat__log">
