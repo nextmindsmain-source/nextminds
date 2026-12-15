@@ -183,7 +183,7 @@ function LogTime({ day, done }: { day: string; done: () => void }) {
 }
 
 function MyDay({ day, setDay }: { day: string; setDay: (d: string) => void }) {
-  const { entries, tasks, entriesReady } = useAdminData();
+  const { entries, tasks, projects, entriesReady } = useAdminData();
   const [logging, setLogging] = useState(false);
   const today = localDay();
   const todays = entries.filter((e) => e.day === day);
@@ -196,7 +196,8 @@ function MyDay({ day, setDay }: { day: string; setDay: (d: string) => void }) {
   // Group by the task's tag (used as the client or project name).
   const groups = new Map<string, number>();
   for (const e of todays) {
-    const name = tasks.find((t) => t.id === e.task_id)?.tag || "Unassigned";
+    const task = tasks.find((t) => t.id === e.task_id);
+    const name = projects.find((p) => p.id === task?.project_id)?.name || task?.tag || "Unassigned";
     groups.set(name, (groups.get(name) ?? 0) + e.minutes);
   }
   const ranked = [...groups].sort((a, b) => b[1] - a[1]);

@@ -1193,4 +1193,72 @@
   .nma-app .nma-marks li button {
     min-height: 1.6rem;
   }
+
+  /* ---------- projects and card ordering ---------- */
+  .nma-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+  }
+
+  .nma-projects {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 1rem;
+  }
+
+  .nma-project {
+    position: relative;
+    border: 1px solid var(--nma-line);
+    border-radius: 1rem;
+    background: var(--nma-panel);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .nma-project:hover {
+    border-color: var(--nma-accent);
+    transform: translateY(-2px);
+  }
+
+  .nma-project__open {
+    display: grid;
+    gap: 0.6rem;
+    height: 100%;
+    align-content: start;
+    padding: 1.1rem;
+  }
+
+  .nma-project__open > b {
+    padding-right: 4rem;
+    font-size: 1.05rem;
+  }
+
+  .nma-project__open p,
+  .nma-project__open small {
+    color: var(--nma-muted);
+    font-size: 0.82rem;
+  }
+
+  .nma-project__open small b {
+    color: var(--nma-red);
+  }
+
+  .nma-project__tools {
+    position: absolute;
+    top: 0.7rem;
+    right: 0.7rem;
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .nma-drop {
+    height: 3px;
+    border-radius: 3px;
+    background: var(--nma-accent);
+  }
+
+  .nma-dot--blue {
+    background: var(--nma-accent);
+  }
 }

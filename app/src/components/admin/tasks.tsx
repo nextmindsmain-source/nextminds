@@ -1,6 +1,6 @@
-import { useNavigate } from "@tanstack/react-router";
-import { BookmarkSimple, CheckSquare, ListChecks, Pause, Play, Plus, SquaresFour, Trash, X } from "@phosphor-icons/react";
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, BookmarkSimple, CheckSquare, ListChecks, Pause, Play, Plus, SquaresFour, Trash, X } from "@phosphor-icons/react";
+import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 import { type Task, type TaskPriority, type TaskStatus, useAdminData } from "./data";
 import { taskBookmark, useBookmarks } from "./prefs";
@@ -98,8 +98,8 @@ function Card({
   );
 }
 
-function TaskModal({ task, startStatus, onClose }: { task: Task | null; startStatus: TaskStatus; onClose: () => void }) {
-  const { createTask, updateTask, deleteTask } = useAdminData();
+function TaskModal({ task, startStatus, projectId, onClose }: { task: Task | null; startStatus: TaskStatus; projectId: string; onClose: () => void }) {
+  const { createTask, updateTask, deleteTask, tasks, projects, projectsReady } = useAdminData();
   const { has, toggle } = useBookmarks();
   const toast = useToast();
   const [form, setForm] = useState({
@@ -111,6 +111,7 @@ function TaskModal({ task, startStatus, onClose }: { task: Task | null; startSta
     tag: task?.tag ?? "",
     estimate: task?.estimate_minutes ? String(task.estimate_minutes / 60) : "",
     checklist: task?.checklist ?? [],
+    project: task ? (task.project_id ?? "") : projectId,
   });
   const [item, setItem] = useState("");
   const [busy, setBusy] = useState(false);
@@ -137,6 +138,10 @@ function TaskModal({ task, startStatus, onClose }: { task: Task | null; startSta
       due_date: form.due_date || null,
       tag: form.tag.trim(),
       checklist: form.checklist,
+      // New cards go to the bottom of their column.
+      ...(projectsReady
+        ? { project_id: form.project || null, ...(task ? {} : { position: Math.max(0, ...tasks.map((t) => t.position ?? 0)) + 1 }) }
+        : {}),
     };
     try {
       if (task) await updateTask(task.id, body);
@@ -200,6 +205,18 @@ function TaskModal({ task, startStatus, onClose }: { task: Task | null; startSta
                 ))}
               </select>
             </Field>
+            {projectsReady ? (
+              <Field label="Project">
+                <select onChange={(e) => patch({ project: e.target.value })} value={form.project}>
+                  <option value="">No project</option>
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            ) : null}
             <Field label="Priority">
               <select onChange={(e) => patch({ priority: e.target.value as TaskPriority })} value={form.priority}>
                 <option value="high">High</option>
@@ -361,15 +378,22 @@ function Summary({ tasks, now }: { tasks: Task[]; now: number }) {
   );
 }
 
-export function TasksPage({ id, show }: { id?: string; show?: TaskFilter }) {
-  const { tasks: allTasks, tasksReady, loading, updateTask, logTime } = useAdminData();
-  const tasks = useMemo(() => (show ? allTasks.filter(taskFilters[show].match) : allTasks), [allTasks, show]);
+/** `projectId` limits the board to one project; "none" shows tasks without one. */
+export function TasksPage({ id, show, projectId }: { id?: string; show?: TaskFilter; projectId?: string }) {
+  const { tasks: allTasks, tasksReady, loading, updateTask, arrangeTasks, logTime, projects, projectsReady } = useAdminData();
+  const project = projects.find((p) => p.id === projectId);
+  const tasks = useMemo(() => {
+    const scoped = projectId ? allTasks.filter((t) => (t.project_id ?? "none") === projectId) : allTasks;
+    return show ? scoped.filter(taskFilters[show].match) : scoped;
+  }, [allTasks, show, projectId]);
+  // A filtered view hides cards, so reordering there would scramble the hidden ones.
+  const canReorder = projectsReady && !show;
   const { has, toggle } = useBookmarks();
   const navigate = useNavigate();
   const toast = useToast();
   const [view, setView] = useState<"board" | "list">("board");
   const [modal, setModal] = useState<{ task: Task | null; status: TaskStatus } | null>(null);
-  const [over, setOver] = useState<TaskStatus | null>(null);
+  const [over, setOver] = useState<{ status: TaskStatus; index: number } | null>(null);
   const [drag, setDrag] = useState<{ id: string; x: number; y: number; dx: number; dy: number; w: number } | null>(null);
   const justDragged = useRef(false);
   const [now, setNow] = useState(() => Date.now());
@@ -418,7 +442,7 @@ export function TasksPage({ id, show }: { id?: string; show?: TaskFilter }) {
         c.id,
         tasks
           .filter((t) => t.status === c.id)
-          .sort((a, b) => priorityRank[a.priority] - priorityRank[b.priority] || (a.due_date ?? "9").localeCompare(b.due_date ?? "9")),
+          .sort((a, b) => (a.position ?? 0) - (b.position ?? 0) || priorityRank[a.priority] - priorityRank[b.priority] || (a.due_date ?? "9").localeCompare(b.due_date ?? "9")),
       ]),
     ) as Record<TaskStatus, Task[]>;
   }, [tasks]);
@@ -446,17 +470,29 @@ export function TasksPage({ id, show }: { id?: string; show?: TaskFilter }) {
     }
   };
 
-  const move = (id: string, status: TaskStatus) => {
+  // Drop a card into a column, before the card currently at `index`.
+  const move = (id: string, status: TaskStatus, index: number) => {
     const t = tasks.find((x) => x.id === id);
-    if (!t || t.status === status) return;
-    const patch: Parameters<typeof updateTask>[1] = { status };
+    if (!t) return;
+    const patch: Parameters<typeof updateTask>[1] = {};
+    if (t.status !== status) patch.status = status;
     // Finishing a task stops its timer and keeps the time.
-    if (status === "done" && t.timer_started_at) {
+    if (status === "done" && t.status !== "done" && t.timer_started_at) {
       autoLog(t, Date.now());
       patch.time_seconds = elapsed(t, Date.now());
       patch.timer_started_at = null;
     }
-    void updateTask(id, patch).catch(fail);
+    if (!canReorder) {
+      if (patch.status) void updateTask(id, { ...patch, status }).catch(fail);
+      return;
+    }
+    const column = grouped[status].filter((x) => x.id !== id);
+    column.splice(index, 0, t);
+    const changes = column.flatMap((card, i) => {
+      const change = { ...(card.id === id ? patch : {}), ...(card.position === i + 1 ? {} : { position: i + 1 }) };
+      return Object.keys(change).length ? [{ id: card.id, patch: change }] : [];
+    });
+    if (changes.length) void arrangeTasks(changes).catch(fail);
   };
 
   // Pointer-based drag (mouse, pen and touch): the card lifts, tilts and follows the cursor.
@@ -467,11 +503,20 @@ export function TasksPage({ id, show }: { id?: string; show?: TaskFilter }) {
     const start = { x: e.clientX, y: e.clientY };
     const offset = { dx: e.clientX - rect.left, dy: e.clientY - rect.top, w: rect.width };
     let active = false;
-    let target: TaskStatus | null = null;
+    let target: { status: TaskStatus; index: number } | null = null;
 
     const colAt = (x: number, y: number) => {
       const col = document.elementsFromPoint(x, y).find((n) => (n as HTMLElement).dataset?.status) as HTMLElement | undefined;
-      return (col?.dataset.status as TaskStatus | undefined) ?? null;
+      const status = col?.dataset.status as TaskStatus | undefined;
+      if (!col || !status) return null;
+      // The position is the number of other cards whose middle is above the pointer.
+      const index = [...col.querySelectorAll<HTMLElement>("[data-task]")]
+        .filter((card) => card.dataset.task !== task.id)
+        .filter((card) => {
+          const r = card.getBoundingClientRect();
+          return r.top + r.height / 2 < y;
+        }).length;
+      return { status, index };
     };
 
     const onMove = (ev: PointerEvent) => {
@@ -497,7 +542,7 @@ export function TasksPage({ id, show }: { id?: string; show?: TaskFilter }) {
         window.setTimeout(() => {
           justDragged.current = false;
         }, 0);
-        if (!cancelled && target) move(task.id, target);
+        if (!cancelled && target) move(task.id, target.status, target.index);
       }
       setDrag(null);
       setOver(null);
@@ -531,12 +576,30 @@ export function TasksPage({ id, show }: { id?: string; show?: TaskFilter }) {
     <>
       <div className="nma-pagehead">
         <div>
+          {projectsReady ? (
+            <Link className="nma-link nma-back" to="/admin/projects">
+              <ArrowLeft size={14} /> Projects
+            </Link>
+          ) : null}
           <h1>
-            Tasks <span className="nma-count">{tasks.length}</span>
+            {project?.name ?? (projectId === "none" ? "No project" : "All tasks")} <span className="nma-count">{tasks.length}</span>
           </h1>
-          <p>{view === "board" ? "Drag a card to another column to change its status" : "Click a task to edit it"}</p>
+          <p>
+            {view === "list" ? "Click a task to edit it" : canReorder ? "Drag cards to reorder them or change their status" : "Drag a card to another column to change its status"}
+          </p>
         </div>
         <div className="nma-pagehead__actions">
+          {project ? (
+            <button
+              aria-label={has(`project:${project.id}`) ? "Remove bookmark" : "Bookmark project"}
+              aria-pressed={has(`project:${project.id}`)}
+              className="nma-btn"
+              onClick={() => toggle({ id: `project:${project.id}`, label: project.name, href: `/admin/projects/${project.id}` })}
+              type="button"
+            >
+              <BookmarkSimple size={16} weight={has(`project:${project.id}`) ? "fill" : "regular"} />
+            </button>
+          ) : null}
           <div className="nma-seg" role="group">
             <button className={view === "list" ? "is-active" : ""} onClick={() => chooseView("list")} type="button">
               <ListChecks size={16} /> List
@@ -565,26 +628,36 @@ export function TasksPage({ id, show }: { id?: string; show?: TaskFilter }) {
       {view === "board" ? (
         <div className="nma-board">
           {columns.map((c) => (
-            <section className={`nma-col ${over === c.id && dragged && dragged.status !== c.id ? "is-over" : ""}`} data-status={c.id} key={c.id}>
+            <section className={`nma-col ${over?.status === c.id && dragged ? "is-over" : ""}`} data-status={c.id} key={c.id}>
               <header className="nma-col__head">
                 <span className={`nma-dot nma-dot--${c.tone}`} />
                 <b>{c.label}</b>
                 <small>{grouped[c.id].length}</small>
               </header>
               <div className="nma-col__body">
-                {grouped[c.id].map((t) => (
-                  <Card
-                    dragging={drag?.id === t.id}
-                    key={t.id}
-                    now={now}
-                    onOpen={() => {
-                      if (!justDragged.current) setModal({ task: t, status: t.status });
-                    }}
-                    onPointerDown={(e) => startPress(t, e)}
-                    onToggleTimer={() => toggleTimer(t)}
-                    task={t}
-                  />
-                ))}
+                {grouped[c.id].map((t) => {
+                  // Marks where the card will land, counted without the card being dragged.
+                  const others = drag ? grouped[c.id].filter((x) => x.id !== drag.id) : [];
+                  const before = canReorder && over?.status === c.id && others[over.index]?.id === t.id;
+                  return (
+                    <Fragment key={t.id}>
+                      {before ? <div className="nma-drop" /> : null}
+                      <Card
+                        dragging={drag?.id === t.id}
+                        now={now}
+                        onOpen={() => {
+                          if (!justDragged.current) setModal({ task: t, status: t.status });
+                        }}
+                        onPointerDown={(e) => startPress(t, e)}
+                        onToggleTimer={() => toggleTimer(t)}
+                        task={t}
+                      />
+                    </Fragment>
+                  );
+                })}
+                {canReorder && drag && over?.status === c.id && over.index >= grouped[c.id].filter((x) => x.id !== drag.id).length ? (
+                  <div className="nma-drop" />
+                ) : null}
                 <button className="nma-col__add" onClick={() => setModal({ task: null, status: c.id })} type="button">
                   <Plus size={16} /> Add
                 </button>
@@ -627,7 +700,15 @@ export function TasksPage({ id, show }: { id?: string; show?: TaskFilter }) {
         </div>
       ) : null}
 
-      {modal ? <TaskModal key={modal.task?.id ?? `new-${modal.status}`} onClose={closeModal} startStatus={modal.status} task={modal.task} /> : null}
+      {modal ? (
+        <TaskModal
+          key={modal.task?.id ?? `new-${modal.status}`}
+          onClose={closeModal}
+          projectId={project?.id ?? ""}
+          startStatus={modal.status}
+          task={modal.task}
+        />
+      ) : null}
     </>
   );
 }

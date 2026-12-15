@@ -27,7 +27,8 @@ import { initials } from "./ui";
 
 export const pageNames: Record<string, string> = {
   "/admin": "Dashboard",
-  "/admin/tasks": "Tasks",
+  "/admin/projects": "Projects",
+  "/admin/tasks": "All tasks",
   "/admin/insights": "Insights",
   "/admin/jarvis": "JARVIS",
   "/admin/seo": "SEO",
@@ -67,7 +68,7 @@ type Kind = "All" | "Pages" | "Tasks" | "Enquiries" | "Posts";
 type Hit = { key: string; kind: Exclude<Kind, "All">; label: string; sub: string; href: string };
 
 function Search() {
-  const { tasks, enquiries, posts } = useAdminData();
+  const { tasks, projects, enquiries, posts } = useAdminData();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind>("All");
@@ -95,13 +96,14 @@ function Search() {
   const hits = useMemo(() => {
     const all: Hit[] = [
       ...Object.entries(pageNames).map(([href, label]) => ({ key: href, kind: "Pages" as const, label, sub: "Page", href })),
+      ...projects.map((p) => ({ key: p.id, kind: "Pages" as const, label: p.name, sub: "Project", href: `/admin/projects/${p.id}` })),
       ...tasks.map((t) => ({ key: t.id, kind: "Tasks" as const, label: t.title, sub: `Task · ${t.status.replace("_", " ")}`, href: `/admin/tasks?id=${t.id}` })),
       ...enquiries.map((q) => ({ key: q.id, kind: "Enquiries" as const, label: q.name, sub: `Enquiry · ${q.service ?? q.email}`, href: `/admin/enquiries?id=${q.id}` })),
       ...posts.map((p) => ({ key: p.id, kind: "Posts" as const, label: p.title, sub: `Post · ${p.status}`, href: `/admin/posts?id=${p.id}` })),
     ];
     const q = query.trim().toLowerCase();
     return all.filter((h) => (kind === "All" || h.kind === kind) && (!q || `${h.label} ${h.sub}`.toLowerCase().includes(q))).slice(0, 8);
-  }, [tasks, enquiries, posts, query, kind]);
+  }, [tasks, projects, enquiries, posts, query, kind]);
 
   const go = (hit: Hit) => {
     setOpen(false);
