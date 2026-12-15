@@ -6,11 +6,12 @@ import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, ResponsiveContaine
 import { formatDate } from "@/lib/content";
 
 import { useAdminData } from "./data";
-import { PageHead, StatusPill, initials, timeAgo } from "./ui";
+import { Workday } from "./home";
+import { StatusPill, initials, timeAgo } from "./ui";
 
 const ACCENT = "#00a1d6";
-const MUTED = "#9db6c4";
-const GRID = "#1f3a4c";
+const MUTED = "var(--nma-muted)";
+const GRID = "var(--nma-line)";
 const PALETTE = ["#00a1d6", "#38c9a0", "#f2b84b", "#a78bfa", "#f27a8a", "#6aa8ff"];
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -104,20 +105,22 @@ export function Dashboard() {
 
   return (
     <>
-      <PageHead
-        actions={
-          <>
-            <Link className="nma-btn" to="/admin/content">
-              <PencilRuler size={18} /> Edit homepage
-            </Link>
-            <Link className="nma-btn nma-btn--primary" search={{ new: true }} to="/admin/posts">
-              <Plus size={18} weight="bold" /> New post
-            </Link>
-          </>
-        }
-        sub="Here is what is happening on your website."
-        title={`${greeting()}, ${name}`}
-      />
+      <Workday greeting={`${greeting()}, ${name}`} />
+
+      <div className="nma-pagehead nma-pagehead--section">
+        <div>
+          <h2>Your website</h2>
+          <p>Enquiries and blog activity.</p>
+        </div>
+        <div className="nma-pagehead__actions">
+          <Link className="nma-btn" to="/admin/content">
+            <PencilRuler size={18} /> Edit homepage
+          </Link>
+          <Link className="nma-btn nma-btn--primary" search={{ new: true }} to="/admin/posts">
+            <Plus size={18} weight="bold" /> New post
+          </Link>
+        </div>
+      </div>
 
       <div className="nma-stats">
         <Stat icon={EnvelopeSimple} label="New enquiries" note={stats.fresh ? "Waiting for a reply" : "All caught up"} tone="blue" to="/admin/enquiries" value={stats.fresh} />
@@ -154,7 +157,7 @@ export function Dashboard() {
                 <XAxis axisLine={false} dataKey="label" interval={4} stroke={MUTED} tick={{ fontSize: 12 }} tickLine={false} />
                 <YAxis allowDecimals={false} axisLine={false} stroke={MUTED} tick={{ fontSize: 12 }} tickLine={false} />
                 <Tooltip
-                  contentStyle={{ background: "#0a1923", border: "1px solid #2b4d63", borderRadius: 10, color: "#eaf4f8" }}
+                  contentStyle={{ background: "var(--nma-panel)", border: "1px solid var(--nma-line)", borderRadius: 10, color: "var(--nma-ink)" }}
                   cursor={{ stroke: ACCENT, strokeOpacity: 0.3 }}
                   labelStyle={{ color: MUTED }}
                 />
@@ -180,7 +183,7 @@ export function Dashboard() {
                   <XAxis hide type="number" />
                   <YAxis axisLine={false} dataKey="name" stroke={MUTED} tick={{ fontSize: 12 }} tickLine={false} type="category" width={118} />
                   <Tooltip
-                    contentStyle={{ background: "#0a1923", border: "1px solid #2b4d63", borderRadius: 10, color: "#eaf4f8" }}
+                    contentStyle={{ background: "var(--nma-panel)", border: "1px solid var(--nma-line)", borderRadius: 10, color: "var(--nma-ink)" }}
                     cursor={{ fill: "#ffffff0d" }}
                   />
                   <Bar barSize={14} dataKey="count" name="Enquiries" radius={7}>
