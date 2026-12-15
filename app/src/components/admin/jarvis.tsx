@@ -120,7 +120,7 @@ export function JarvisPage() {
               .
             </li>
             <li>
-              In the <code>app</code> folder, create a file named <code>.env.local</code> containing <code>OPENROUTER_API_KEY=your-key</code>. Git ignores this file.
+              In the <code>app</code> folder, create a file named <code>.env</code> containing <code>OPENROUTER_API_KEY=your-key</code>. Git ignores this file.
             </li>
             <li>Restart the site. On a published site, add the same name as a secret on your host.</li>
           </ol>
