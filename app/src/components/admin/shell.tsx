@@ -51,7 +51,6 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
     <aside className={`nma-side ${open ? "is-open" : ""}`}>
       <div className="nma-side__top">
         <Link aria-label="Dashboard" className="nma-side__logo" onClick={onClose} to="/admin">
-          <span className="nma-side__mark">NM</span>
           <img alt="NextMinds" className="nma-side__text" height={40} src="/assets/brand/logo.png" width={154} />
         </Link>
         <button aria-label="Close menu" className="nma-iconbtn nma-side__close" onClick={onClose} type="button">
