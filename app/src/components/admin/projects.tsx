@@ -105,10 +105,9 @@ export function ProjectsPage() {
   const [modal, setModal] = useState<{ project: Project | null } | null>(null);
   const [doomed, setDoomed] = useState<Project | null>(null);
   const today = new Date().toISOString().slice(0, 10);
-  const loose = tasks.filter((t) => !t.project_id);
 
-  const stats = (id: string | null) => {
-    const own = tasks.filter((t) => (t.project_id ?? null) === id);
+  const stats = (id: string) => {
+    const own = tasks.filter((t) => t.project_id === id);
     const done = own.filter((t) => t.status === "done").length;
     const overdue = own.filter((t) => t.status !== "done" && t.due_date && t.due_date < today).length;
     return { total: own.length, done, overdue };
@@ -174,16 +173,6 @@ export function ProjectsPage() {
               </div>
             </article>
           ))}
-          {loose.length ? (
-            <article className="nma-project">
-              <Link className="nma-project__open" params={{ projectId: "none" }} to="/admin/projects/$projectId">
-                <span className="nma-dot nma-dot--grey" />
-                <b>No project</b>
-                <p>Tasks not filed under a project yet. Open one to choose its project.</p>
-                {progress(stats(null))}
-              </Link>
-            </article>
-          ) : null}
           {projects.length === 0 && !loading ? <p className="nma-empty">No projects yet. Click New project to create your first one.</p> : null}
         </div>
       )}
@@ -204,7 +193,7 @@ export function ProjectsPage() {
             .catch((e: unknown) => toast(e instanceof Error ? e.message : "Could not delete.", "err"));
         }}
         open={Boolean(doomed)}
-        text="The project is removed. Its tasks are kept and move to No project."
+        text="The project is removed. Its tasks are kept and stay under All tasks."
         title={`Delete ${doomed?.name ?? "this project"}?`}
       />
     </>
