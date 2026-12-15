@@ -8,6 +8,24 @@ import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase";
 
 const AUTO = "openrouter/free";
 
+/**
+ * Reads a secret. Locally it comes from app/.env (process.env). On Cloudflare it comes from
+ * Settings > Variables and Secrets, which is process.env with nodejs_compat and otherwise
+ * the Worker's env binding.
+ */
+async function secret(name: string): Promise<string | undefined> {
+  const fromProcess = process.env[name];
+  if (fromProcess) return fromProcess;
+  try {
+    const mod = "cloudflare:workers";
+    const { env } = (await import(/* @vite-ignore */ mod)) as { env?: Record<string, unknown> };
+    const value = env?.[name];
+    return typeof value === "string" && value ? value : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Only free models are ever sent to OpenRouter, so a chat can't incur charges. */
 const isFree = (model: string) => model === AUTO || model.endsWith(":free");
 
@@ -23,7 +41,7 @@ async function requireAdmin(token: string) {
 }
 
 export const jarvisStatus = createServerFn({ method: "GET" }).handler(async () => ({
-  configured: Boolean(process.env.OPENROUTER_API_KEY),
+  configured: Boolean(await secret("OPENROUTER_API_KEY")),
 }));
 
 export type FreeModel = { id: string; name: string; context: number };
@@ -55,7 +73,7 @@ export const jarvisChat = createServerFn({ method: "POST" })
   .validator(chatInput)
   .handler(async ({ data }) => {
     await requireAdmin(data.token);
-    const key = process.env.OPENROUTER_API_KEY;
+    const key = await secret("OPENROUTER_API_KEY");
     if (!key) throw new Error("No OpenRouter key on the server yet. Add OPENROUTER_API_KEY and restart.");
     const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
