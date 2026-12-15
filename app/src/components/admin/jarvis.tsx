@@ -12,6 +12,28 @@ import { VoiceOrb, useVoice } from "./voice";
 type Message = { role: "user" | "assistant"; content: string; model?: string };
 const EMPTY: Message[] = [];
 const AUTO = "openrouter/free";
+const LOCAL = "local:openjarvis";
+const LOCAL_URL = "http://127.0.0.1:8000";
+
+/** Asks OpenJarvis, running on this computer, so nothing leaves the machine. */
+async function askLocal(system: string, messages: { role: string; content: string }[]) {
+  try {
+    const models = (await (await fetch(`${LOCAL_URL}/v1/models`, { signal: AbortSignal.timeout(4000) })).json()) as { data?: { id: string }[] };
+    const model = models.data?.[0]?.id ?? "qwen3.5:2b";
+    const res = await fetch(`${LOCAL_URL}/v1/chat/completions`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ model, stream: false, messages: [{ role: "system", content: system }, ...messages] }),
+      signal: AbortSignal.timeout(180_000),
+    });
+    const json = (await res.json()) as { choices?: { message?: { content?: string } }[]; detail?: string };
+    const reply = json.choices?.[0]?.message?.content?.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+    if (!res.ok || !reply) throw new Error(json.detail ?? "empty");
+    return { reply, model: `${model} (local)` };
+  } catch {
+    throw new Error("Can't reach OpenJarvis on this computer. Open Terminal, run jarvis-admin, wait a few seconds and try again.");
+  }
+}
 
 const ideas = ["What should I work on first today?", "Draft a reply to my newest enquiry", "Give me five blog ideas for NEXTMINDS", "Plan my week from my open tasks"];
 
@@ -70,9 +92,8 @@ export function JarvisPage() {
     try {
       const token = demo ? "demo" : ((await supabase().auth.getSession()).data.session?.access_token ?? "");
       const system = `You are JARVIS, the personal assistant for the NEXTMINDS team. Today is ${localDay()}. Be concise, practical and honest; say when you don't know.${share ? context() : ""}`;
-      const res = await jarvisChat({
-        data: { token, model, system, messages: history.slice(-20).map(({ role, content: c }) => ({ role, content: c })) },
-      });
+      const turns = history.slice(-20).map(({ role, content: c }) => ({ role, content: c }));
+      const res = model === LOCAL ? await askLocal(system, turns) : await jarvisChat({ data: { token, model, system, messages: turns } });
       setMessages([...history, { role: "assistant", content: res.reply, model: res.model }]);
       return res.reply;
     } catch (e) {
@@ -95,11 +116,12 @@ export function JarvisPage() {
       <div className="nma-pagehead">
         <div>
           <h1>JARVIS</h1>
-          <p>Your assistant, running on OpenRouter&rsquo;s free models{models.length ? ` (${models.length} available)` : ""}.</p>
+          <p>{model === LOCAL ? "Your assistant, running on this computer with OpenJarvis." : `Your assistant, running on OpenRouter\u2019s free models${models.length ? ` (${models.length} available)` : ""}.`}</p>
         </div>
         <div className="nma-pagehead__actions">
           <select aria-label="Model" className="nma-btn" onChange={(e) => setModel(e.target.value)} value={model}>
             <option value={AUTO}>Auto (any free model)</option>
+            <option value={LOCAL}>OpenJarvis (on this computer)</option>
             {models.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.name}
@@ -120,7 +142,7 @@ export function JarvisPage() {
         </div>
       </div>
 
-      {configured === false ? (
+      {configured === false && model !== LOCAL ? (
         <div className="nma-card nma-setup">
           <h2>One step before JARVIS can answer</h2>
           <ol>
