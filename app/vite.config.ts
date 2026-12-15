@@ -6,7 +6,7 @@ import {
   higgsfieldDesignSourceBabelPlugin,
 } from "./src/module/design-inspector/vite";
 import svgr from "vite-plugin-svgr";
-import { defaultServerConditions, defineConfig } from "vite";
+import { defaultServerConditions, defineConfig, loadEnv } from "vite";
 import { fileURLToPath } from "node:url";
 
 // The vendored @higgsfield/quanta components import their glyphs from the private
@@ -19,6 +19,11 @@ const QUANTA_ICONS_SHIM = fileURLToPath(
 );
 
 export default defineConfig(({ command, mode }) => {
+  if (command === "serve") {
+    const { OPENROUTER_API_KEY } = loadEnv(mode, process.cwd(), "OPENROUTER_");
+    if (OPENROUTER_API_KEY) process.env.OPENROUTER_API_KEY ??= OPENROUTER_API_KEY;
+  }
+
   const designInspectorEnabled = process.env.HF_DESIGN_INSPECTOR === "1" || mode === "design";
 
   return {

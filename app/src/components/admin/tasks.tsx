@@ -1,7 +1,10 @@
-import { CheckSquare, ListChecks, Pause, Play, Plus, SquaresFour, Trash, X } from "@phosphor-icons/react";
+import { useNavigate } from "@tanstack/react-router";
+import { BookmarkSimple, CheckSquare, ListChecks, Pause, Play, Plus, SquaresFour, Trash, X } from "@phosphor-icons/react";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 import { type Task, type TaskPriority, type TaskStatus, useAdminData } from "./data";
+import { taskBookmark, useBookmarks } from "./prefs";
+import { type TaskFilter, taskFilters } from "./task-filters";
 import { Confirm, Field, PageHead, useToast } from "./ui";
 
 const columns: { id: TaskStatus; label: string; tone: string }[] = [
@@ -97,6 +100,7 @@ function Card({
 
 function TaskModal({ task, startStatus, onClose }: { task: Task | null; startStatus: TaskStatus; onClose: () => void }) {
   const { createTask, updateTask, deleteTask } = useAdminData();
+  const { has, toggle } = useBookmarks();
   const toast = useToast();
   const [form, setForm] = useState({
     title: task?.title ?? "",
@@ -160,9 +164,23 @@ function TaskModal({ task, startStatus, onClose }: { task: Task | null; startSta
             <h2>{task ? "Edit task" : "New task"}</h2>
             <p>Notes, deadline and progress for this website.</p>
           </div>
-          <button aria-label="Close" className="nma-iconbtn" onClick={onClose} type="button">
-            <X size={18} />
-          </button>
+          <div className="nma-row-actions">
+            {task ? (
+              <button
+                aria-label={has(`task:${task.id}`) ? "Remove bookmark" : "Bookmark task"}
+                aria-pressed={has(`task:${task.id}`)}
+                className="nma-iconbtn"
+                onClick={() => toggle(taskBookmark(task))}
+                title={has(`task:${task.id}`) ? "Remove bookmark" : "Bookmark to the header"}
+                type="button"
+              >
+                <BookmarkSimple size={18} weight={has(`task:${task.id}`) ? "fill" : "regular"} />
+              </button>
+            ) : null}
+            <button aria-label="Close" className="nma-iconbtn" onClick={onClose} type="button">
+              <X size={18} />
+            </button>
+          </div>
         </header>
 
         <div className="nma-stack">
@@ -343,8 +361,11 @@ function Summary({ tasks, now }: { tasks: Task[]; now: number }) {
   );
 }
 
-export function TasksPage() {
-  const { tasks, tasksReady, loading, updateTask, logTime } = useAdminData();
+export function TasksPage({ id, show }: { id?: string; show?: TaskFilter }) {
+  const { tasks: allTasks, tasksReady, loading, updateTask, logTime } = useAdminData();
+  const tasks = useMemo(() => (show ? allTasks.filter(taskFilters[show].match) : allTasks), [allTasks, show]);
+  const { has, toggle } = useBookmarks();
+  const navigate = useNavigate();
   const toast = useToast();
   const [view, setView] = useState<"board" | "list">("board");
   const [modal, setModal] = useState<{ task: Task | null; status: TaskStatus } | null>(null);
@@ -369,6 +390,18 @@ export function TasksPage() {
     } catch {
       /* storage unavailable */
     }
+  };
+
+  // A link to one task (search, bookmark, dashboard) opens it once the list has loaded.
+  useEffect(() => {
+    if (!id) return;
+    const task = allTasks.find((t) => t.id === id);
+    if (task) setModal({ task, status: task.status });
+  }, [id, allTasks.length]);
+
+  const closeModal = () => {
+    setModal(null);
+    if (id) void navigate({ to: "/admin/tasks", search: { show }, replace: true });
   };
 
   const anyRunning = tasks.some((t) => t.timer_started_at);
@@ -518,6 +551,15 @@ export function TasksPage() {
         </div>
       </div>
 
+      {show ? (
+        <p className="nma-filter">
+          Showing: <b>{taskFilters[show].label}</b>
+          <button className="nma-link" onClick={() => void navigate({ to: "/admin/tasks", search: {} })} type="button">
+            Show all tasks
+          </button>
+        </p>
+      ) : null}
+
       <Summary now={now} tasks={tasks} />
 
       {view === "board" ? (
@@ -585,7 +627,7 @@ export function TasksPage() {
         </div>
       ) : null}
 
-      {modal ? <TaskModal key={modal.task?.id ?? `new-${modal.status}`} onClose={() => setModal(null)} startStatus={modal.status} task={modal.task} /> : null}
+      {modal ? <TaskModal key={modal.task?.id ?? `new-${modal.status}`} onClose={closeModal} startStatus={modal.status} task={modal.task} /> : null}
     </>
   );
 }

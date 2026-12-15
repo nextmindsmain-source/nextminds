@@ -370,7 +370,7 @@
   padding: clamp(1rem, 2vw, 1.5rem);
   border: 1px solid var(--nma-line);
   border-radius: 1.1rem;
-  background: linear-gradient(180deg, var(--nma-panel), #0a1b27);
+  background: linear-gradient(180deg, var(--nma-panel), var(--nma-panel-deep, #0a1b27));
 }
 
 .nma-card__head {
@@ -1396,7 +1396,7 @@
   padding: 1rem;
   border: 1px solid var(--nma-line);
   border-radius: 1.1rem;
-  background: linear-gradient(180deg, var(--nma-panel), #0a1b27);
+  background: linear-gradient(180deg, var(--nma-panel), var(--nma-panel-deep, #0a1b27));
   transition: border-color 0.2s, background 0.2s;
 }
 
@@ -1692,7 +1692,7 @@
   overflow: hidden;
   border: 1px solid var(--nma-line);
   border-radius: 1.1rem;
-  background: linear-gradient(180deg, var(--nma-panel), #0a1b27);
+  background: linear-gradient(180deg, var(--nma-panel), var(--nma-panel-deep, #0a1b27));
 }
 
 .nma-tstats > div {
@@ -1794,7 +1794,7 @@
 
 .nma-ghost .nma-task {
   border-color: #12d6f0;
-  background: linear-gradient(180deg, #12304a, #0d2335);
+  background: linear-gradient(180deg, var(--nma-tile-a, #12304a), var(--nma-tile-b, #0d2335));
   box-shadow:
     0 0 0 1px rgb(18 214 240 / 55%),
     0 0 26px rgb(18 214 240 / 28%),
@@ -2055,7 +2055,7 @@ body.nma-dragging * {
   padding: 1rem 1.25rem 1.1rem;
   border: 1px solid var(--nma-line);
   border-radius: 1rem;
-  background: linear-gradient(180deg, var(--nma-panel), #0a1b27);
+  background: linear-gradient(180deg, var(--nma-panel), var(--nma-panel-deep, #0a1b27));
 }
 
 .nma-mstat small {

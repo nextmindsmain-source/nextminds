@@ -1,22 +1,24 @@
 import {
-  ArrowSquareOut,
   Article,
   ChartBar,
   ChartLineUp,
   ChartPieSlice,
   EnvelopeSimple,
-  List,
+  Globe,
   ListChecks,
   PencilRuler,
-  SignOut,
+  Robot,
   X,
 } from "@phosphor-icons/react";
 import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { type AuthState, AdminDataProvider, signOut, useAdminAuth, useAdminData } from "./data";
-import { ToastProvider, initials } from "./ui";
+import { Header } from "./header";
+import { useTheme } from "./prefs";
+import { ToastProvider } from "./ui";
 import "./admin.css";
+import "./workspace.css";
 
 const navGroups = [
   {
@@ -25,6 +27,8 @@ const navGroups = [
       { to: "/admin", label: "Dashboard", icon: ChartPieSlice, exact: true },
       { to: "/admin/tasks", label: "Tasks", icon: ListChecks },
       { to: "/admin/insights", label: "Insights", icon: ChartBar },
+      { to: "/admin/jarvis", label: "JARVIS", icon: Robot },
+      { to: "/admin/seo", label: "SEO", icon: Globe },
     ],
   },
   {
@@ -39,15 +43,16 @@ const navGroups = [
 ] as const;
 
 function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { enquiries, email } = useAdminData();
+  const { enquiries } = useAdminData();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const fresh = enquiries.filter((q) => q.status === "new").length;
 
   return (
     <aside className={`nma-side ${open ? "is-open" : ""}`}>
       <div className="nma-side__top">
-        <Link className="nma-side__logo" onClick={onClose} to="/admin">
-          <img alt="NextMinds" height={40} src="/assets/brand/logo.png" width={154} />
+        <Link aria-label="Dashboard" className="nma-side__logo" onClick={onClose} to="/admin">
+          <span className="nma-side__mark">NM</span>
+          <img alt="NextMinds" className="nma-side__text" height={40} src="/assets/brand/logo.png" width={154} />
         </Link>
         <button aria-label="Close menu" className="nma-iconbtn nma-side__close" onClick={onClose} type="button">
           <X size={20} />
@@ -55,15 +60,17 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
       </div>
       {navGroups.map((group) => (
         <div key={group.label}>
-          <p className="nma-side__label">{group.label}</p>
+          <p className="nma-side__label">
+            <span className="nma-side__text">{group.label}</span>
+          </p>
           <nav className="nma-side__nav">
             {group.items.map(({ to, label, icon: Icon, ...rest }) => {
               const exact = "exact" in rest && rest.exact;
               const active = exact ? path === to || path === `${to}/` : path.startsWith(to);
               return (
-                <Link className={active ? "is-active" : ""} key={to} onClick={onClose} to={to}>
-                  <Icon aria-hidden size={20} weight={active ? "fill" : "duotone"} />
-                  <span>{label}</span>
+                <Link className={active ? "is-active" : ""} key={to} onClick={onClose} title={label} to={to}>
+                  <Icon aria-hidden size={22} weight={active ? "fill" : "duotone"} />
+                  <span className="nma-side__text">{label}</span>
                   {to === "/admin/enquiries" && fresh > 0 ? <b className="nma-badge">{fresh}</b> : null}
                 </Link>
               );
@@ -71,22 +78,6 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
           </nav>
         </div>
       ))}
-      <div className="nma-side__foot">
-        <a className="nma-side__view" href="/" rel="noreferrer" target="_blank">
-          <ArrowSquareOut size={18} />
-          View live site
-        </a>
-        <div className="nma-user">
-          <span className="nma-avatar">{initials(email.split("@")[0] ?? "A")}</span>
-          <span className="nma-user__id">
-            <b>Admin</b>
-            <small>{email}</small>
-          </span>
-          <button aria-label="Sign out" className="nma-iconbtn" onClick={() => void signOut()} title="Sign out" type="button">
-            <SignOut size={18} />
-          </button>
-        </div>
-      </div>
     </aside>
   );
 }
@@ -94,17 +85,13 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
 function Frame() {
   const [open, setOpen] = useState(false);
   const { error } = useAdminData();
+  const [theme] = useTheme();
   return (
-    <div className="nma-app">
+    <div className="nma-app" data-theme={theme}>
       <Sidebar onClose={() => setOpen(false)} open={open} />
       {open ? <div className="nma-scrim" onClick={() => setOpen(false)} /> : null}
       <div className="nma-main">
-        <header className="nma-topbar">
-          <button aria-label="Open menu" className="nma-iconbtn" onClick={() => setOpen(true)} type="button">
-            <List size={22} />
-          </button>
-          <img alt="NextMinds" height={30} src="/assets/brand/logo.png" width={115} />
-        </header>
+        <Header onMenu={() => setOpen(true)} />
         <main className="nma-content">
           {error ? (
             <div className="nma-alert" role="alert">

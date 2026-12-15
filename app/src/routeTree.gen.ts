@@ -24,7 +24,9 @@ import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as AdminContentRouteImport } from './routes/admin.content'
 import { Route as AdminEnquiriesRouteImport } from './routes/admin.enquiries'
 import { Route as AdminInsightsRouteImport } from './routes/admin.insights'
+import { Route as AdminJarvisRouteImport } from './routes/admin.jarvis'
 import { Route as AdminPostsRouteImport } from './routes/admin.posts'
+import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as AdminTasksRouteImport } from './routes/admin.tasks'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -105,9 +107,19 @@ const AdminInsightsRoute = AdminInsightsRouteImport.update({
   path: '/insights',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminJarvisRoute = AdminJarvisRouteImport.update({
+  id: '/jarvis',
+  path: '/jarvis',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminPostsRoute = AdminPostsRouteImport.update({
   id: '/posts',
   path: '/posts',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSeoRoute = AdminSeoRouteImport.update({
+  id: '/seo',
+  path: '/seo',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminTasksRoute = AdminTasksRouteImport.update({
@@ -146,7 +158,9 @@ export interface FileRoutesByFullPath {
   '/admin/content': typeof AdminContentRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/insights': typeof AdminInsightsRoute
+  '/admin/jarvis': typeof AdminJarvisRoute
   '/admin/posts': typeof AdminPostsRoute
+  '/admin/seo': typeof AdminSeoRoute
   '/admin/tasks': typeof AdminTasksRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
@@ -167,7 +181,9 @@ export interface FileRoutesByTo {
   '/admin/content': typeof AdminContentRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/insights': typeof AdminInsightsRoute
+  '/admin/jarvis': typeof AdminJarvisRoute
   '/admin/posts': typeof AdminPostsRoute
+  '/admin/seo': typeof AdminSeoRoute
   '/admin/tasks': typeof AdminTasksRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
@@ -190,7 +206,9 @@ export interface FileRoutesById {
   '/admin/content': typeof AdminContentRoute
   '/admin/enquiries': typeof AdminEnquiriesRoute
   '/admin/insights': typeof AdminInsightsRoute
+  '/admin/jarvis': typeof AdminJarvisRoute
   '/admin/posts': typeof AdminPostsRoute
+  '/admin/seo': typeof AdminSeoRoute
   '/admin/tasks': typeof AdminTasksRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/services/$slug': typeof ServicesSlugRoute
@@ -214,7 +232,9 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/enquiries'
     | '/admin/insights'
+    | '/admin/jarvis'
     | '/admin/posts'
+    | '/admin/seo'
     | '/admin/tasks'
     | '/blog/$slug'
     | '/services/$slug'
@@ -235,7 +255,9 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/enquiries'
     | '/admin/insights'
+    | '/admin/jarvis'
     | '/admin/posts'
+    | '/admin/seo'
     | '/admin/tasks'
     | '/blog/$slug'
     | '/services/$slug'
@@ -257,7 +279,9 @@ export interface FileRouteTypes {
     | '/admin/content'
     | '/admin/enquiries'
     | '/admin/insights'
+    | '/admin/jarvis'
     | '/admin/posts'
+    | '/admin/seo'
     | '/admin/tasks'
     | '/blog/$slug'
     | '/services/$slug'
@@ -388,11 +412,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminInsightsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/jarvis': {
+      id: '/admin/jarvis'
+      path: '/jarvis'
+      fullPath: '/admin/jarvis'
+      preLoaderRoute: typeof AdminJarvisRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/posts': {
       id: '/admin/posts'
       path: '/posts'
       fullPath: '/admin/posts'
       preLoaderRoute: typeof AdminPostsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/seo': {
+      id: '/admin/seo'
+      path: '/seo'
+      fullPath: '/admin/seo'
+      preLoaderRoute: typeof AdminSeoRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/tasks': {
@@ -431,7 +469,9 @@ interface AdminRouteChildren {
   AdminContentRoute: typeof AdminContentRoute
   AdminEnquiriesRoute: typeof AdminEnquiriesRoute
   AdminInsightsRoute: typeof AdminInsightsRoute
+  AdminJarvisRoute: typeof AdminJarvisRoute
   AdminPostsRoute: typeof AdminPostsRoute
+  AdminSeoRoute: typeof AdminSeoRoute
   AdminTasksRoute: typeof AdminTasksRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -441,7 +481,9 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminContentRoute: AdminContentRoute,
   AdminEnquiriesRoute: AdminEnquiriesRoute,
   AdminInsightsRoute: AdminInsightsRoute,
+  AdminJarvisRoute: AdminJarvisRoute,
   AdminPostsRoute: AdminPostsRoute,
+  AdminSeoRoute: AdminSeoRoute,
   AdminTasksRoute: AdminTasksRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
