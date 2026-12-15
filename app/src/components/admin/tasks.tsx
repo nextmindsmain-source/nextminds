@@ -1,9 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, BookmarkSimple, CheckSquare, ListChecks, Pause, Play, Plus, SquaresFour, Trash, X } from "@phosphor-icons/react";
+import { Archive, ArrowLeft, BookmarkSimple, CaretLeft, CaretRight, CheckSquare, CalendarBlank, ListChecks, Pause, PencilSimple, Play, Plus, SquaresFour, Trash, X } from "@phosphor-icons/react";
 import { Fragment, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
-import { type Task, type TaskPriority, type TaskStatus, useAdminData } from "./data";
-import { taskBookmark, useBookmarks } from "./prefs";
+import { type Project, type Task, type TaskPriority, type TaskStatus, useAdminData } from "./data";
+import { localDay, taskBookmark, useBookmarks } from "./prefs";
+import { ProjectModal } from "./projects";
 import { type TaskFilter, taskFilters } from "./task-filters";
 import { Confirm, Field, PageHead, useToast } from "./ui";
 
@@ -17,7 +18,7 @@ const columns: { id: TaskStatus; label: string; tone: string }[] = [
 const statusText = Object.fromEntries(columns.map((c) => [c.id, c.label])) as Record<TaskStatus, string>;
 const priorityText: Record<TaskPriority, string> = { low: "Low", medium: "Medium", high: "High" };
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDay();
 const fmtDay = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("en-CA", { day: "numeric", month: "short" });
 
 function elapsed(t: Task, now: number) {
@@ -32,6 +33,8 @@ function fmtTime(sec: number) {
   if (m) return `${m}M`;
   return sec > 0 ? "<1M" : "0M";
 }
+
+type View = "board" | "list" | "calendar";
 
 function Card({
   task,
@@ -275,9 +278,27 @@ function TaskModal({ task, startStatus, projectId, onClose }: { task: Task | nul
 
         <div className="nma-editor__foot">
           {task ? (
-            <button className="nma-btn nma-btn--ghost nma-btn--red" onClick={() => setConfirm(true)} type="button">
-              <Trash size={16} /> Delete
-            </button>
+            <div className="nma-row-actions">
+              <button className="nma-btn nma-btn--ghost nma-btn--red" onClick={() => setConfirm(true)} type="button">
+                <Trash size={16} /> Delete
+              </button>
+              {projectsReady ? (
+                <button
+                  className="nma-btn nma-btn--ghost"
+                  onClick={() =>
+                    void updateTask(task.id, { archived: !task.archived, timer_started_at: null, time_seconds: elapsed(task, Date.now()) })
+                      .then(() => {
+                        toast(task.archived ? "Task restored." : "Task archived.");
+                        onClose();
+                      })
+                      .catch((e: unknown) => toast(e instanceof Error ? e.message : "Could not archive the task.", "err"))
+                  }
+                  type="button"
+                >
+                  <Archive size={16} /> {task.archived ? "Restore" : "Archive"}
+                </button>
+              ) : null}
+            </div>
           ) : (
             <span />
           )}
@@ -378,20 +399,167 @@ function Summary({ tasks, now }: { tasks: Task[]; now: number }) {
   );
 }
 
+function Ring({ percent }: { percent: number }) {
+  return (
+    <div aria-label={`${percent}% done`} className="nma-ring" role="img">
+      <svg viewBox="0 0 36 36">
+        <circle cx="18" cy="18" r="15.9155" />
+        {percent ? <circle className="is-value" cx="18" cy="18" r="15.9155" strokeDasharray={`${percent} 100`} /> : null}
+      </svg>
+      <b>{percent}%</b>
+    </div>
+  );
+}
+
+function ProjectHero({ project, tasks, onEdit }: { project: Project; tasks: Task[]; onEdit: () => void }) {
+  const { has, toggle } = useBookmarks();
+  const total = tasks.length;
+  const done = tasks.filter((t) => t.status === "done").length;
+  const percent = total ? Math.round((done / total) * 100) : 0;
+  const count = (s: TaskStatus) => tasks.filter((t) => t.status === s).length;
+  // The project's own due date, or else the earliest unfinished task.
+  const due = project.due_date || tasks.filter((t) => t.status !== "done" && t.due_date).map((t) => t.due_date!).sort()[0];
+  const finished = total > 0 && done === total;
+  const days = due ? Math.round((new Date(`${due}T00:00:00`).getTime() - new Date(`${today()}T00:00:00`).getTime()) / 86400000) : null;
+  const late = days !== null && days < 0 && !finished;
+  const dueText =
+    days === null ? "No due date" : finished ? "Completed" : days < 0 ? `${-days} day${days === -1 ? "" : "s"} late` : days === 0 ? "Due today" : `in ${days} day${days === 1 ? "" : "s"}`;
+  const marked = has(`project:${project.id}`);
+
+  return (
+    <section className="nma-hero">
+      <header>
+        <Ring percent={percent} />
+        <div className="nma-hero__text">
+          <p className="nma-hero__tag">
+            <span className={`nma-dot nma-dot--${project.color}`} /> {project.category || "Project"}
+          </p>
+          <h1>{project.name}</h1>
+          <p>
+            {project.due_date ? (
+              <>
+                <span className={late ? "is-late" : ""}>
+                  {late ? "Overdue" : "Due"} {fmtDay(project.due_date)}
+                </span>
+                {" · "}
+              </>
+            ) : null}
+            {done} / {total} tasks done
+          </p>
+          {project.description ? <p>{project.description}</p> : null}
+          <small>
+            Created {project.created_by ? `by ${project.created_by} ` : ""}on {fmtDay(localDay(new Date(project.created_at)))}
+          </small>
+        </div>
+        <div className="nma-hero__actions">
+          <button
+            aria-label={marked ? "Remove bookmark" : "Bookmark project"}
+            aria-pressed={marked}
+            className="nma-btn"
+            onClick={() => toggle({ id: `project:${project.id}`, label: project.name, href: `/admin/projects/${project.id}` })}
+            type="button"
+          >
+            <BookmarkSimple size={16} weight={marked ? "fill" : "regular"} />
+          </button>
+          <button className="nma-btn" onClick={onEdit} type="button">
+            <PencilSimple size={16} /> Edit
+          </button>
+        </div>
+      </header>
+      <div className="nma-hero__stats">
+        <div>
+          <small>Tasks done</small>
+          <b>
+            {done} / {total}
+          </b>
+          <span className="nma-tbar">
+            <i style={{ width: `${percent}%` }} />
+          </span>
+        </div>
+        <div>
+          <small>In progress</small>
+          <b>{count("in_progress")}</b>
+          <em>
+            {count("blocked")} blocked · {count("open")} open
+          </em>
+        </div>
+        <div>
+          <small>Due</small>
+          <b className={late ? "is-late" : ""}>{dueText}</b>
+          {due ? <em>{new Date(`${due}T00:00:00`).toLocaleDateString("en-CA", { weekday: "long", day: "numeric", month: "long" })}</em> : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CalendarView({ tasks, onOpen }: { tasks: Task[]; onOpen: (task: Task) => void }) {
+  const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const shift = (by: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + by, 1));
+  const lead = (month.getDay() + 6) % 7; // weeks start on Monday
+  const length = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const cells = Array.from({ length: Math.ceil((lead + length) / 7) * 7 }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i - lead + 1));
+  const undated = tasks.filter((t) => !t.due_date).length;
+
+  return (
+    <div className="nma-card nma-cal">
+      <header>
+        <button aria-label="Previous month" className="nma-iconbtn" onClick={() => shift(-1)} type="button">
+          <CaretLeft size={16} />
+        </button>
+        <b>{month.toLocaleDateString("en-CA", { month: "long", year: "numeric" })}</b>
+        <button aria-label="Next month" className="nma-iconbtn" onClick={() => shift(1)} type="button">
+          <CaretRight size={16} />
+        </button>
+        {undated ? <small>{undated} without a due date</small> : null}
+      </header>
+      <div className="nma-cal__scroll">
+        <div className="nma-cal__grid">
+          {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+            <span className="nma-cal__dow" key={d}>
+              {d}
+            </span>
+          ))}
+          {cells.map((date) => {
+            const day = localDay(date);
+            return (
+              <div className={`nma-cal__day ${date.getMonth() === month.getMonth() ? "" : "is-out"} ${day === today() ? "is-today" : ""}`} key={day}>
+                <time dateTime={day}>{date.getDate()}</time>
+                {tasks
+                  .filter((t) => t.due_date === day)
+                  .map((t) => (
+                    <button className={`is-${t.status}`} key={t.id} onClick={() => onOpen(t)} title={t.title} type="button">
+                      {t.title}
+                    </button>
+                  ))}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** `projectId` limits the board to one project; "none" shows tasks without one. */
 export function TasksPage({ id, show, projectId }: { id?: string; show?: TaskFilter; projectId?: string }) {
-  const { tasks: allTasks, tasksReady, loading, updateTask, arrangeTasks, logTime, projects, projectsReady } = useAdminData();
+  const { tasks: liveTasks, archivedTasks, tasksReady, loading, updateTask, arrangeTasks, logTime, projects, projectsReady } = useAdminData();
   const project = projects.find((p) => p.id === projectId);
+  const [quick, setQuick] = useState<"all" | "overdue" | "week">("all");
+  const [archived, setArchived] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const inScope = (t: Task) => !projectId || (t.project_id ?? "none") === projectId;
+  const scoped = useMemo(() => liveTasks.filter(inScope), [liveTasks, projectId]);
+  const shelved = archivedTasks.filter(inScope);
   const tasks = useMemo(() => {
-    const scoped = projectId ? allTasks.filter((t) => (t.project_id ?? "none") === projectId) : allTasks;
-    return show ? scoped.filter(taskFilters[show].match) : scoped;
-  }, [allTasks, show, projectId]);
+    const linked = show ? scoped.filter(taskFilters[show].match) : scoped;
+    return quick === "all" ? linked : linked.filter(taskFilters[quick].match);
+  }, [scoped, show, quick]);
   // A filtered view hides cards, so reordering there would scramble the hidden ones.
-  const canReorder = projectsReady && !show;
-  const { has, toggle } = useBookmarks();
+  const canReorder = projectsReady && !show && quick === "all";
   const navigate = useNavigate();
   const toast = useToast();
-  const [view, setView] = useState<"board" | "list">("board");
+  const [view, setView] = useState<View>("board");
   const [modal, setModal] = useState<{ task: Task | null; status: TaskStatus } | null>(null);
   const [over, setOver] = useState<{ status: TaskStatus; index: number } | null>(null);
   const [drag, setDrag] = useState<{ id: string; x: number; y: number; dx: number; dy: number; w: number } | null>(null);
@@ -402,12 +570,13 @@ export function TasksPage({ id, show, projectId }: { id?: string; show?: TaskFil
   useEffect(() => {
     try {
       const saved = localStorage.getItem("nma-task-view");
-      if (saved === "list" || saved === "board") setView(saved);
+      if (saved === "list" || saved === "board" || saved === "calendar") setView(saved);
     } catch {
       /* storage unavailable */
     }
   }, []);
-  const chooseView = (v: "board" | "list") => {
+  const chooseView = (v: View) => {
+    setArchived(false);
     setView(v);
     try {
       localStorage.setItem("nma-task-view", v);
@@ -419,9 +588,9 @@ export function TasksPage({ id, show, projectId }: { id?: string; show?: TaskFil
   // A link to one task (search, bookmark, dashboard) opens it once the list has loaded.
   useEffect(() => {
     if (!id) return;
-    const task = allTasks.find((t) => t.id === id);
+    const task = [...liveTasks, ...archivedTasks].find((t) => t.id === id);
     if (task) setModal({ task, status: task.status });
-  }, [id, allTasks.length]);
+  }, [id, liveTasks.length]);
 
   const closeModal = () => {
     setModal(null);
@@ -574,44 +743,32 @@ export function TasksPage({ id, show, projectId }: { id?: string; show?: TaskFil
 
   return (
     <>
-      <div className="nma-pagehead">
-        <div>
-          {projectsReady ? (
-            <Link className="nma-link nma-back" to="/admin/projects">
-              <ArrowLeft size={14} /> Projects
-            </Link>
-          ) : null}
-          <h1>
-            {project?.name ?? (projectId === "none" ? "No project" : "All tasks")} <span className="nma-count">{tasks.length}</span>
-          </h1>
-          <p>
-            {view === "list" ? "Click a task to edit it" : canReorder ? "Drag cards to reorder them or change their status" : "Drag a card to another column to change its status"}
-          </p>
-        </div>
-        <div className="nma-pagehead__actions">
-          {project ? (
-            <button
-              aria-label={has(`project:${project.id}`) ? "Remove bookmark" : "Bookmark project"}
-              aria-pressed={has(`project:${project.id}`)}
-              className="nma-btn"
-              onClick={() => toggle({ id: `project:${project.id}`, label: project.name, href: `/admin/projects/${project.id}` })}
-              type="button"
-            >
-              <BookmarkSimple size={16} weight={has(`project:${project.id}`) ? "fill" : "regular"} />
-            </button>
-          ) : null}
-          <div className="nma-seg" role="group">
-            <button className={view === "list" ? "is-active" : ""} onClick={() => chooseView("list")} type="button">
-              <ListChecks size={16} /> List
-            </button>
-            <button className={view === "board" ? "is-active" : ""} onClick={() => chooseView("board")} type="button">
-              <SquaresFour size={16} /> Board
-            </button>
-          </div>
-          <button className="nma-btn nma-btn--primary" onClick={() => setModal({ task: null, status: "open" })} type="button">
-            <Plus size={18} weight="bold" /> New task
-          </button>
-        </div>
+      {projectsReady ? (
+        <Link className="nma-link nma-back" to="/admin/projects">
+          <ArrowLeft size={14} /> Projects
+        </Link>
+      ) : null}
+
+      {project ? (
+        <ProjectHero onEdit={() => setEditing(true)} project={project} tasks={scoped} />
+      ) : (
+        <Summary now={now} tasks={tasks} />
+      )}
+
+      <div className="nma-taskhead">
+        <h2>
+          {project ? "Tasks" : projectId === "none" ? "No project" : "All tasks"}{" "}
+          <span className="nma-count">{tasks.length === scoped.length ? tasks.length : `${tasks.length} of ${scoped.length}`}</span>
+        </h2>
+        <p>
+          {archived
+            ? "Archived tasks. Open one to restore it."
+            : view !== "board"
+              ? "Click a task for details and checklist."
+              : canReorder
+                ? "Drag a card to reorder it or change its status. Click a card for details and checklist."
+                : "Drag a card to change its status. Show all tasks to reorder."}
+        </p>
       </div>
 
       {show ? (
@@ -623,9 +780,60 @@ export function TasksPage({ id, show, projectId }: { id?: string; show?: TaskFil
         </p>
       ) : null}
 
-      <Summary now={now} tasks={tasks} />
+      <div className="nma-toolbar">
+        <div aria-label="Filter tasks" className="nma-seg" role="group">
+          {(["all", "overdue", "week"] as const).map((f) => (
+            <button className={quick === f ? "is-active" : ""} key={f} onClick={() => setQuick(f)} type="button">
+              {f === "all" ? "Everything" : taskFilters[f].label}
+              <small>{f === "all" ? scoped.length : scoped.filter(taskFilters[f].match).length}</small>
+            </button>
+          ))}
+        </div>
+        <div aria-label="View" className="nma-seg" role="group">
+          <button className={!archived && view === "list" ? "is-active" : ""} onClick={() => chooseView("list")} type="button">
+            <ListChecks size={16} /> List
+          </button>
+          <button className={!archived && view === "board" ? "is-active" : ""} onClick={() => chooseView("board")} type="button">
+            <SquaresFour size={16} /> Board
+          </button>
+          <button className={!archived && view === "calendar" ? "is-active" : ""} onClick={() => chooseView("calendar")} type="button">
+            <CalendarBlank size={16} /> Calendar
+          </button>
+        </div>
+        {projectsReady ? (
+          <button aria-pressed={archived} className={`nma-btn ${archived ? "is-active" : ""}`} onClick={() => setArchived(!archived)} type="button">
+            <Archive size={16} /> Archived {shelved.length ? <span className="nma-count">{shelved.length}</span> : null}
+          </button>
+        ) : null}
+        <button className="nma-btn nma-btn--solid" onClick={() => setModal({ task: null, status: "open" })} type="button">
+          <Plus size={16} weight="bold" /> New task
+        </button>
+      </div>
 
-      {view === "board" ? (
+      {archived ? (
+        <div className="nma-card">
+          {shelved.length === 0 ? (
+            <p className="nma-empty">Nothing archived. Open a task and click Archive to tidy it away.</p>
+          ) : (
+            <ul className="nma-tasklist">
+              {shelved.map((t) => (
+                <li key={t.id}>
+                  <button onClick={() => setModal({ task: t, status: t.status })} type="button">
+                    <span className={`nma-dot nma-dot--${columns.find((c) => c.id === t.status)?.tone}`} />
+                    <span className="nma-list__main">
+                      <b>{t.title}</b>
+                      {t.description ? <small>{t.description}</small> : null}
+                    </span>
+                    <span className="nma-task__time">{fmtTime(elapsed(t, now))}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : view === "calendar" ? (
+        <CalendarView onOpen={(t) => setModal({ task: t, status: t.status })} tasks={tasks} />
+      ) : view === "board" ? (
         <div className="nma-board">
           {columns.map((c) => (
             <section className={`nma-col ${over?.status === c.id && dragged ? "is-over" : ""}`} data-status={c.id} key={c.id}>
@@ -693,6 +901,8 @@ export function TasksPage({ id, show, projectId }: { id?: string; show?: TaskFil
           )}
         </div>
       )}
+
+      {editing && project ? <ProjectModal onClose={() => setEditing(false)} project={project} /> : null}
 
       {drag && dragged ? (
         <div className="nma-ghost" style={{ width: drag.w, transform: `translate(${drag.x - drag.dx}px, ${drag.y - drag.dy}px) rotate(-2.5deg)` }}>

@@ -19,3 +19,10 @@ create policy "admin manages projects" on public.projects
 alter table public.tasks add column if not exists project_id uuid references public.projects (id) on delete set null;
 -- Order of the cards inside a column (set by dragging).
 alter table public.tasks add column if not exists position double precision not null default 0;
+
+-- Project details shown at the top of each project.
+alter table public.projects add column if not exists category text not null default '';
+alter table public.projects add column if not exists due_date date;
+alter table public.projects add column if not exists created_by text not null default '';
+-- Archived tasks are hidden from boards but kept.
+alter table public.tasks add column if not exists archived boolean not null default false;

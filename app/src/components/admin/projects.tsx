@@ -14,20 +14,22 @@ const colors: { id: ProjectColor; label: string }[] = [
   { id: "grey", label: "Grey" },
 ];
 
-function ProjectModal({ project, onClose }: { project: Project | null; onClose: () => void }) {
+export function ProjectModal({ project, onClose }: { project: Project | null; onClose: () => void }) {
   const { saveProject } = useAdminData();
   const navigate = useNavigate();
   const toast = useToast();
   const [name, setName] = useState(project?.name ?? "");
   const [description, setDescription] = useState(project?.description ?? "");
   const [color, setColor] = useState<ProjectColor>(project?.color ?? "blue");
+  const [category, setCategory] = useState(project?.category ?? "");
+  const [due, setDue] = useState(project?.due_date ?? "");
   const [busy, setBusy] = useState(false);
 
   const save = async () => {
     if (!name.trim()) return toast("Give the project a name.", "err");
     setBusy(true);
     try {
-      const saved = await saveProject({ name: name.trim(), description: description.trim(), color }, project?.id);
+      const saved = await saveProject({ name: name.trim(), description: description.trim(), color, category: category.trim(), due_date: due || null }, project?.id);
       toast(project ? "Project saved." : "Project created.");
       onClose();
       if (!project) void navigate({ to: "/admin/projects/$projectId", params: { projectId: saved.id } });
@@ -62,6 +64,14 @@ function ProjectModal({ project, onClose }: { project: Project | null; onClose: 
           <Field label="Description">
             <textarea onChange={(e) => setDescription(e.target.value)} rows={3} value={description} />
           </Field>
+          <div className="nma-cols nma-cols--2">
+            <Field label="Category">
+              <input maxLength={40} onChange={(e) => setCategory(e.target.value)} placeholder="Website, marketing, client…" value={category} />
+            </Field>
+            <Field label="Due date">
+              <input onChange={(e) => setDue(e.target.value)} type="date" value={due} />
+            </Field>
+          </div>
           <Field label="Colour">
             <select onChange={(e) => setColor(e.target.value as ProjectColor)} value={color}>
               {colors.map((c) => (
