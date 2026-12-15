@@ -85,11 +85,15 @@ export type Task = {
   /** Set once app/supabase/projects.sql has been run. */
   project_id?: string | null;
   position?: number;
+  archived?: boolean;
 };
 
 export type ProjectColor = "blue" | "violet" | "green" | "red" | "grey";
-export type Project = { id: string; name: string; description: string; color: ProjectColor; created_at: string };
-export type ProjectInput = { name: string; description: string; color: ProjectColor };
+export type ProjectInput = { name: string; description: string; color: ProjectColor; category: string; due_date: string | null };
+export type Project = ProjectInput & { id: string; created_at: string; created_by?: string };
+
+const outdatedProjects = (message: string) =>
+  /column|schema cache/i.test(message) ? "Run app/supabase/projects.sql again in Supabase, then reload this page." : message;
 
 export type TaskInput = Partial<Omit<Task, "id" | "created_at" | "updated_at">> & { title: string };
 
@@ -140,6 +144,7 @@ type AdminData = {
   /** Saves several card moves at once (drag and drop). */
   arrangeTasks: (changes: { id: string; patch: Partial<TaskInput> }[]) => Promise<void>;
   projects: Project[];
+  archivedTasks: Task[];
   projectsReady: boolean;
   saveProject: (input: ProjectInput, id?: string) => Promise<Project>;
   deleteProject: (id: string) => Promise<void>;
@@ -208,8 +213,8 @@ function demoData(): { enquiries: Enquiry[]; posts: Post[]; tasks: Task[]; entri
     }
   }
   const projects: Project[] = [
-    { id: "demo-site", name: "Website launch", description: "Pages, content and deployment.", color: "blue", created_at: new Date().toISOString() },
-    { id: "demo-marketing", name: "Marketing", description: "Posts and campaigns.", color: "violet", created_at: new Date().toISOString() },
+    { id: "demo-site", name: "Website launch", description: "Pages, content and deployment.", color: "blue", category: "Website", due_date: iso(-15), created_by: "demo@nextminds.example", created_at: new Date().toISOString() },
+    { id: "demo-marketing", name: "Marketing", description: "Posts and campaigns.", color: "violet", category: "Content", due_date: iso(20), created_by: "demo@nextminds.example", created_at: new Date().toISOString() },
   ];
   const placed = tasks.map((t) => ({ ...t, project_id: t.tag === "content" ? "demo-marketing" : "demo-site", position: 0 }));
   return { enquiries, posts, tasks: placed, entries, projects };
@@ -281,7 +286,8 @@ export function AdminDataProvider({ email, demo, children }: { email: string; de
       email,
       enquiries,
       posts,
-      tasks,
+      tasks: tasks.filter((t) => !t.archived),
+      archivedTasks: tasks.filter((t) => t.archived),
       tasksReady,
       entries,
       entriesReady,
@@ -343,7 +349,7 @@ export function AdminDataProvider({ email, demo, children }: { email: string; de
         const { error: e } = await supabase().from("tasks").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id);
         if (e) {
           setTasks(before);
-          throw new Error(e.message);
+          throw new Error("archived" in patch ? outdatedProjects(e.message) : e.message);
         }
       },
       async deleteTask(id) {
@@ -369,13 +375,13 @@ export function AdminDataProvider({ email, demo, children }: { email: string; de
       },
       async saveProject(input, id) {
         if (demo) {
-          const project: Project = { id: id ?? `p-${Date.now()}`, created_at: new Date().toISOString(), ...input };
+          const project: Project = { id: id ?? `p-${Date.now()}`, created_at: new Date().toISOString(), created_by: email, ...input };
           setProjects((l) => (id ? l.map((p) => (p.id === id ? { ...p, ...input } : p)) : [...l, project]));
           return project;
         }
         const table = supabase().from("projects");
-        const { data, error: e } = await (id ? table.update(input).eq("id", id) : table.insert(input)).select("*").single();
-        if (e) throw new Error(e.message);
+        const { data, error: e } = await (id ? table.update(input).eq("id", id) : table.insert({ ...input, created_by: email })).select("*").single();
+        if (e) throw new Error(outdatedProjects(e.message));
         const saved = data as Project;
         setProjects((l) => (id ? l.map((p) => (p.id === id ? saved : p)) : [...l, saved]));
         return saved;

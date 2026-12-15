@@ -1261,4 +1261,274 @@
   .nma-dot--blue {
     background: var(--nma-accent);
   }
+
+  /* ---------- project page ---------- */
+  .nma-hero {
+    margin: 0.75rem 0 1.75rem;
+    border: 1px solid var(--nma-line);
+    border-radius: 1.4rem;
+    background: var(--nma-panel);
+  }
+
+  .nma-hero > header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.75rem;
+  }
+
+  .nma-ring {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .nma-ring svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+    fill: none;
+    stroke: var(--nma-line);
+    stroke-width: 2.4;
+  }
+
+  .nma-ring .is-value {
+    stroke: var(--nma-accent);
+    stroke-linecap: round;
+  }
+
+  .nma-hero__text {
+    display: grid;
+    gap: 0.3rem;
+    min-width: 0;
+    color: var(--nma-muted);
+    font-size: 0.9rem;
+  }
+
+  .nma-hero__text h1 {
+    color: var(--nma-ink);
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+
+  .nma-hero__text small {
+    font-size: 0.78rem;
+    overflow-wrap: anywhere;
+  }
+
+  .nma-hero__tag {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .nma-hero .is-late {
+    color: var(--nma-red);
+  }
+
+  .nma-hero__actions {
+    display: flex;
+    gap: 0.5rem;
+    align-self: flex-start;
+    margin-left: auto;
+  }
+
+  .nma-app .nma-hero__actions .nma-btn {
+    border-radius: 999px;
+  }
+
+  .nma-hero__stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--nma-line);
+  }
+
+  .nma-hero__stats > div {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    padding: 1.4rem 1.75rem;
+  }
+
+  .nma-hero__stats > div + div {
+    border-left: 1px solid var(--nma-line);
+  }
+
+  .nma-hero__stats small {
+    color: var(--nma-muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .nma-hero__stats b {
+    font-size: 1.5rem;
+  }
+
+  .nma-hero__stats em {
+    color: var(--nma-muted);
+    font-size: 0.85rem;
+    font-style: normal;
+  }
+
+  .nma-taskhead {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0.75rem 0 0.9rem;
+  }
+
+  .nma-taskhead h2 {
+    font-size: 1.5rem;
+  }
+
+  .nma-taskhead p {
+    color: var(--nma-muted);
+    font-size: 0.88rem;
+  }
+
+  .nma-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .nma-app .nma-toolbar :is(.nma-seg, .nma-btn) {
+    border-radius: 999px;
+  }
+
+  .nma-app .nma-toolbar .nma-seg {
+    flex-wrap: wrap;
+  }
+
+  .nma-app .nma-toolbar .nma-seg button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+  }
+
+  .nma-toolbar .nma-seg small {
+    opacity: 0.6;
+  }
+
+  .nma-app .nma-toolbar :is(.nma-seg button.is-active, .nma-btn.is-active, .nma-btn--solid) {
+    border-color: var(--nma-ink);
+    background: var(--nma-ink);
+    color: var(--nma-bg);
+  }
+
+  .nma-app .nma-board .nma-col {
+    border-radius: 1.4rem;
+  }
+
+  .nma-app .nma-board .nma-task {
+    border-radius: 1.1rem;
+  }
+
+  .nma-board .nma-task__desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .nma-board .nma-chip {
+    border-radius: 999px;
+  }
+
+  /* ---------- calendar ---------- */
+  .nma-cal > header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .nma-cal > header small {
+    margin-left: auto;
+    color: var(--nma-muted);
+  }
+
+  .nma-cal__scroll {
+    overflow-x: auto;
+  }
+
+  .nma-cal__grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(5.5rem, 1fr));
+    gap: 0.35rem;
+  }
+
+  .nma-cal__dow {
+    color: var(--nma-muted);
+    font-size: 0.72rem;
+  }
+
+  .nma-cal__day {
+    display: grid;
+    align-content: start;
+    gap: 0.25rem;
+    min-width: 0;
+    min-height: 5.5rem;
+    padding: 0.4rem;
+    border: 1px solid var(--nma-line);
+    border-radius: 0.6rem;
+    font-size: 0.75rem;
+  }
+
+  .nma-cal__day.is-out {
+    opacity: 0.4;
+  }
+
+  .nma-cal__day.is-today {
+    border-color: var(--nma-accent);
+  }
+
+  .nma-app .nma-cal__day button {
+    overflow: hidden;
+    padding: 0.2rem 0.4rem;
+    border: 0;
+    border-radius: 0.35rem;
+    background: var(--nma-panel2);
+    color: var(--nma-ink);
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .nma-app .nma-cal__day button.is-done {
+    opacity: 0.55;
+    text-decoration: line-through;
+  }
+
+  @media (max-width: 700px) {
+    .nma-hero > header {
+      flex-wrap: wrap;
+      padding: 1.1rem;
+    }
+
+    .nma-hero__actions {
+      margin-left: 0;
+    }
+
+    .nma-hero__stats {
+      grid-template-columns: 1fr;
+    }
+
+    .nma-hero__stats > div + div {
+      border-top: 1px solid var(--nma-line);
+      border-left: 0;
+    }
+  }
+
+  .nma-hero__text h1,
+  .nma-taskhead h2 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
 }
