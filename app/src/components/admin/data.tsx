@@ -82,7 +82,14 @@ export type Task = {
   timer_started_at: string | null;
   created_at: string;
   updated_at: string;
+  /** Set once app/supabase/projects.sql has been run. */
+  project_id?: string | null;
+  position?: number;
 };
+
+export type ProjectColor = "blue" | "violet" | "green" | "red" | "grey";
+export type Project = { id: string; name: string; description: string; color: ProjectColor; created_at: string };
+export type ProjectInput = { name: string; description: string; color: ProjectColor };
 
 export type TaskInput = Partial<Omit<Task, "id" | "created_at" | "updated_at">> & { title: string };
 
@@ -130,6 +137,12 @@ type AdminData = {
   createTask: (input: TaskInput) => Promise<void>;
   updateTask: (id: string, patch: Partial<TaskInput>) => Promise<void>;
   deleteTask: (id: string) => Promise<void>;
+  /** Saves several card moves at once (drag and drop). */
+  arrangeTasks: (changes: { id: string; patch: Partial<TaskInput> }[]) => Promise<void>;
+  projects: Project[];
+  projectsReady: boolean;
+  saveProject: (input: ProjectInput, id?: string) => Promise<Project>;
+  deleteProject: (id: string) => Promise<void>;
   logTime: (input: TimeEntryInput) => Promise<void>;
   deleteTimeEntry: (id: string) => Promise<void>;
   loadHome: () => Promise<HomeContent>;
@@ -145,7 +158,7 @@ export function useAdminData() {
 }
 
 // Dev-only sample data so the dashboard can be previewed without a database (/admin?demo).
-function demoData(): { enquiries: Enquiry[]; posts: Post[]; tasks: Task[]; entries: TimeEntry[] } {
+function demoData(): { enquiries: Enquiry[]; posts: Post[]; tasks: Task[]; entries: TimeEntry[]; projects: Project[] } {
   const names = ["Ava Thompson", "Marcus Lee", "Priya Patel", "Jordan Blake", "Sofia Rossi", "Noah Campbell", "Mia Fortin", "Liam O’Neil", "Zoe Martin", "Ethan Park"];
   const services = ["AI Agents Development", "Digital Agency", "Real Estate Media", "E-Commerce Services", "Media Production", "Online Education"];
   const statuses: Enquiry["status"][] = ["new", "new", "read", "replied", "read", "new", "replied", "archived", "read", "new"];
@@ -194,7 +207,12 @@ function demoData(): { enquiries: Enquiry[]; posts: Post[]; tasks: Task[]; entri
       entries.push({ id: `e-${i}-${k}`, day, category: cats[(i + k * 2) % cats.length]!, minutes: 30 + ((i * 37 + k * 53) % 240), note: k === 0 ? "Website work" : "", task_id: null, created_at: d.toISOString() });
     }
   }
-  return { enquiries, posts, tasks, entries };
+  const projects: Project[] = [
+    { id: "demo-site", name: "Website launch", description: "Pages, content and deployment.", color: "blue", created_at: new Date().toISOString() },
+    { id: "demo-marketing", name: "Marketing", description: "Posts and campaigns.", color: "violet", created_at: new Date().toISOString() },
+  ];
+  const placed = tasks.map((t) => ({ ...t, project_id: t.tag === "content" ? "demo-marketing" : "demo-site", position: 0 }));
+  return { enquiries, posts, tasks: placed, entries, projects };
 }
 
 export function AdminDataProvider({ email, demo, children }: { email: string; demo?: boolean; children: ReactNode }) {
@@ -204,6 +222,8 @@ export function AdminDataProvider({ email, demo, children }: { email: string; de
   const [tasks, setTasks] = useState<Task[]>(seed?.tasks ?? []);
   const [tasksReady, setTasksReady] = useState(Boolean(demo));
   const [entries, setEntries] = useState<TimeEntry[]>(seed?.entries ?? []);
+  const [projects, setProjects] = useState<Project[]>(seed?.projects ?? []);
+  const [projectsReady, setProjectsReady] = useState(Boolean(demo));
   const [entriesReady, setEntriesReady] = useState(Boolean(demo));
   const [loading, setLoading] = useState(!demo);
   const [error, setError] = useState<string | null>(null);
@@ -213,12 +233,15 @@ export function AdminDataProvider({ email, demo, children }: { email: string; de
     const sb = supabase();
     if (!silent) setLoading(true);
     const since = new Date(Date.now() - 400 * 86400000).toISOString().slice(0, 10);
-    const [enq, pst, tsk, tim] = await Promise.all([
+    const [enq, pst, tsk, tim, prj] = await Promise.all([
       sb.from("enquiries").select("*").order("created_at", { ascending: false }).limit(2000),
       sb.from("posts").select(POST_COLUMNS).order("created_at", { ascending: false }),
       sb.from("tasks").select("*").order("created_at", { ascending: true }),
       sb.from("time_entries").select("*").gte("day", since).order("day", { ascending: false }).limit(5000),
+      sb.from("projects").select("*").order("created_at", { ascending: true }),
     ]);
+    setProjectsReady(!prj.error);
+    setProjects((prj.data as Project[] | null) ?? []);
     setEntriesReady(!tim.error);
     setEntries((tim.data as TimeEntry[] | null) ?? []);
     // Tasks live in their own table (supabase/tasks.sql); a missing table only affects the Tasks page.
@@ -330,6 +353,41 @@ export function AdminDataProvider({ email, demo, children }: { email: string; de
         }
         setTasks((l) => l.filter((t) => t.id !== id));
       },
+      projects,
+      projectsReady,
+      async arrangeTasks(changes) {
+        const patches = new Map(changes.map((c) => [c.id, c.patch]));
+        setTasks((l) => l.map((t) => ({ ...t, ...patches.get(t.id) })));
+        if (demo) return;
+        const now = new Date().toISOString();
+        const results = await Promise.all(changes.map((c) => supabase().from("tasks").update({ ...c.patch, updated_at: now }).eq("id", c.id)));
+        const failed = results.find((r) => r.error);
+        if (failed?.error) {
+          await reload(true);
+          throw new Error(failed.error.message);
+        }
+      },
+      async saveProject(input, id) {
+        if (demo) {
+          const project: Project = { id: id ?? `p-${Date.now()}`, created_at: new Date().toISOString(), ...input };
+          setProjects((l) => (id ? l.map((p) => (p.id === id ? { ...p, ...input } : p)) : [...l, project]));
+          return project;
+        }
+        const table = supabase().from("projects");
+        const { data, error: e } = await (id ? table.update(input).eq("id", id) : table.insert(input)).select("*").single();
+        if (e) throw new Error(e.message);
+        const saved = data as Project;
+        setProjects((l) => (id ? l.map((p) => (p.id === id ? saved : p)) : [...l, saved]));
+        return saved;
+      },
+      async deleteProject(id) {
+        if (!demo) {
+          const { error: e } = await supabase().from("projects").delete().eq("id", id);
+          if (e) throw new Error(e.message);
+        }
+        setProjects((l) => l.filter((p) => p.id !== id));
+        setTasks((l) => l.map((t) => (t.project_id === id ? { ...t, project_id: null } : t)));
+      },
       async logTime(input) {
         if (demo) {
           setEntries((l) => [{ id: `e-${Date.now()}`, note: "", task_id: null, created_at: new Date().toISOString(), ...input } as TimeEntry, ...l]);
@@ -357,7 +415,7 @@ export function AdminDataProvider({ email, demo, children }: { email: string; de
         if (e) throw new Error(e.message);
       },
     }),
-    [email, enquiries, posts, tasks, tasksReady, entries, entriesReady, demo, loading, error, reload],
+    [email, enquiries, posts, tasks, tasksReady, projects, projectsReady, entries, entriesReady, demo, loading, error, reload],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

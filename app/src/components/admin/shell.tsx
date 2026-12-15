@@ -5,7 +5,7 @@ import {
   ChartPieSlice,
   EnvelopeSimple,
   Globe,
-  ListChecks,
+  Kanban,
   PencilRuler,
   Robot,
   X,
@@ -25,7 +25,7 @@ const navGroups = [
     label: "Manage",
     items: [
       { to: "/admin", label: "Dashboard", icon: ChartPieSlice, exact: true },
-      { to: "/admin/tasks", label: "Tasks", icon: ListChecks },
+      { to: "/admin/projects", label: "Projects", icon: Kanban },
       { to: "/admin/insights", label: "Insights", icon: ChartBar },
       { to: "/admin/jarvis", label: "JARVIS", icon: Robot },
       { to: "/admin/seo", label: "SEO", icon: Globe },
@@ -65,7 +65,10 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
           <nav className="nma-side__nav">
             {group.items.map(({ to, label, icon: Icon, ...rest }) => {
               const exact = "exact" in rest && rest.exact;
-              const active = exact ? path === to || path === `${to}/` : path.startsWith(to);
+              // Task boards belong to Projects.
+              const active = exact
+                ? path === to || path === `${to}/`
+                : path.startsWith(to) || (to === "/admin/projects" && path.startsWith("/admin/tasks"));
               return (
                 <Link className={active ? "is-active" : ""} key={to} onClick={onClose} title={label} to={to}>
                   <Icon aria-hidden size={19} weight={active ? "fill" : "duotone"} />
