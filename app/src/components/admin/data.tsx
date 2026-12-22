@@ -8,7 +8,7 @@ export type AuthState =
   | { status: "loading" }
   | { status: "out" }
   | { status: "denied"; email: string }
-  | { status: "in"; email: string };
+  | { status: "in"; email: string; /** True when this person is on the original admins list (can read the single-tenant NextMinds tables). */ legacy: boolean };
 
 /** Tracks the Supabase session and whether that user is listed in public.admins. */
 export function useAdminAuth(): AuthState {
@@ -26,7 +26,13 @@ export function useAdminAuth(): AuthState {
       const { data: isAdmin, error } = await sb.rpc("is_admin");
       if (!alive) return;
       if (error) console.error("is_admin check failed:", error.message);
-      setState(isAdmin === true ? { status: "in", email } : { status: "denied", email });
+      if (isAdmin === true) return setState({ status: "in", email, legacy: true });
+      // Not on the original admins list: they may still belong to a client organization (platform.sql).
+      await sb.rpc("accept_invites");
+      const { data: ctx } = await sb.rpc("my_platform_context");
+      const orgs = (ctx as { organizations?: unknown[] } | null)?.organizations ?? [];
+      if (!alive) return;
+      setState(orgs.length > 0 ? { status: "in", email, legacy: false } : { status: "denied", email });
     };
 
     void resolve();
@@ -220,7 +226,7 @@ function demoData(): { enquiries: Enquiry[]; posts: Post[]; tasks: Task[]; entri
   return { enquiries, posts, tasks: placed, entries, projects };
 }
 
-export function AdminDataProvider({ email, demo, children }: { email: string; demo?: boolean; children: ReactNode }) {
+export function AdminDataProvider({ email, demo, legacy = true, children }: { email: string; demo?: boolean; legacy?: boolean; children: ReactNode }) {
   const seed = demo ? demoData() : null;
   const [enquiries, setEnquiries] = useState<Enquiry[]>(seed?.enquiries ?? []);
   const [posts, setPosts] = useState<Post[]>(seed?.posts ?? []);
@@ -235,6 +241,11 @@ export function AdminDataProvider({ email, demo, children }: { email: string; de
 
   const reload = useCallback(async (silent = false) => {
     if (demo) return;
+    if (!legacy) {
+      // Client-organization members have no access to the single-tenant NextMinds tables.
+      setLoading(false);
+      return;
+    }
     const sb = supabase();
     if (!silent) setLoading(true);
     const since = new Date(Date.now() - 400 * 86400000).toISOString().slice(0, 10);
@@ -263,11 +274,11 @@ export function AdminDataProvider({ email, demo, children }: { email: string; de
     setEnquiries((enq.data as Enquiry[] | null) ?? []);
     setPosts((pst.data as Post[] | null) ?? []);
     setLoading(false);
-  }, [demo]);
+  }, [demo, legacy]);
 
   useEffect(() => {
     void reload();
-    if (demo) return;
+    if (demo || !legacy) return;
     // Pick up new enquiries without a manual refresh: every 20s and whenever the tab regains focus.
     const quiet = () => void reload(true);
     const timer = window.setInterval(quiet, 20000);
@@ -279,7 +290,7 @@ export function AdminDataProvider({ email, demo, children }: { email: string; de
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("focus", quiet);
     };
-  }, [reload, demo]);
+  }, [reload, demo, legacy]);
 
   const value = useMemo<AdminData>(
     () => ({
