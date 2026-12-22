@@ -50,7 +50,13 @@ export function Cell({ field, value, format }: { field: Field; value: unknown; f
     case "url":
       return <a href={String(value)} rel="noreferrer" target="_blank">{String(value).replace(/^https?:\/\//, "").slice(0, 40)}</a>;
     default:
-      if (typeof value === "object") return <span className="nmp-clip">{JSON.stringify(value).slice(0, 80)}</span>;
+      if (typeof value === "object") {
+        const text = Object.entries(value as Record<string, unknown>)
+          .filter(([, v]) => v !== undefined && v !== "")
+          .map(([k, v]) => `${k}: ${String(v)}`)
+          .join(" · ");
+        return <span className="nmp-clip">{text.slice(0, 90)}</span>;
+      }
       return <span className="nmp-clip">{String(value)}</span>;
   }
 }

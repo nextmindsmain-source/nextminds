@@ -214,7 +214,7 @@ export const ENTITIES: Entity[] = [
       { key: "notes", label: "Notes", type: "textarea" },
     ],
     columns: ["customer_name", "service_id", "starts_at", "staff_email", "status"], searchKeys: ["customer_name", "customer_email"], filters: ["status"], orderBy: { column: "starts_at", ascending: false }, emptyHint: "Share your booking page and appointments will appear here.",
-    demo: () => [0, 1, 2, 3, 4].map((i) => ({ id: id("a", i), customer_name: names[i], customer_email: `${names[i]!.split(" ")[0]!.toLowerCase()}@example.com`, customer_phone: "", service_id: id("s", i % 2), staff_email: "you@example.com", starts_at: ahead(i - 1, 10 + i), ends_at: ahead(i - 1, 11 + i), status: ["completed", "confirmed", "pending", "confirmed", "cancelled"][i], notes: "" })),
+    demo: () => Array.from({ length: 9 }, (_, i) => ({ id: id("a", i), customer_name: names[i], customer_email: `${names[i]!.split(" ")[0]!.toLowerCase()}@example.com`, customer_phone: "", service_id: id("s", i % 3), staff_email: i % 2 ? "sam@example.com" : "you@example.com", starts_at: ahead(i - 3, 9 + (i % 6)), ends_at: ahead(i - 3, 10 + (i % 6)), status: ["completed", "completed", "completed", "confirmed", "confirmed", "pending", "confirmed", "cancelled", "no_show"][i], notes: "" })),
   },
   {
     key: "services", module: "appointments", table: "services", label: "Service", plural: "Services", description: "What customers can book.",
@@ -226,7 +226,7 @@ export const ENTITIES: Entity[] = [
       { key: "active", label: "Available to book", type: "checkbox" },
     ],
     columns: ["name", "duration_minutes", "price", "active"], searchKeys: ["name"], orderBy: { column: "name", ascending: true }, emptyHint: "Add a service so customers can pick what to book.",
-    demo: () => [{ id: "s-0", name: "Consultation", description: "30 minute intro call", duration_minutes: 30, price: 0, active: true }, { id: "s-1", name: "Strategy session", description: "", duration_minutes: 60, price: 120, active: true }],
+    demo: () => [{ id: "s-0", name: "Consultation", description: "30 minute intro call", duration_minutes: 30, price: 0, active: true }, { id: "s-1", name: "Strategy session", description: "Plan the next quarter", duration_minutes: 60, price: 120, active: true }, { id: "s-2", name: "Website review", description: "Walkthrough with recommendations", duration_minutes: 45, price: 75, active: true }],
   },
   {
     key: "availability", module: "appointments", table: "staff_availability", label: "Availability window", plural: "Availability", description: "When each staff member can take bookings.",
@@ -257,7 +257,16 @@ export const ENTITIES: Entity[] = [
       { key: "meta_description", label: "Meta description", type: "textarea", maxLength: 160 },
     ],
     columns: ["title", "status", "category_id", "author_email", "published_at"], searchKeys: ["title", "slug"], filters: ["status"], orderBy: { column: "updated_at", ascending: false }, emptyHint: "Write your first article.",
-    demo: () => ["How AI agents save small teams 10 hours a week", "Five website mistakes that cost you leads", "Why video sells faster"].map((t, i) => ({ id: id("p", i), kind: "article", title: t, slug: `article-${i}`, excerpt: "", body: "", tags: [], status: ["published", "published", "draft"][i], published_at: i < 2 ? ago(i * 6) : null, updated_at: ago(i), author_email: "you@example.com" })),
+    demo: () => [
+      ["How AI agents save small teams 10 hours a week", "published", 1, "guides", "ai, automation"],
+      ["Five website mistakes that cost you leads", "published", 6, "guides", "website, conversion"],
+      ["Why video sells faster than text", "published", 12, "news", "video, marketing"],
+      ["A simple local SEO checklist for 2027", "published", 20, "guides", "seo, local"],
+      ["What a booking system should do for you", "published", 27, "guides", "appointments"],
+      ["Email marketing: the first five campaigns to send", "scheduled", -4, "guides", "email"],
+      ["Our client onboarding, step by step", "draft", 0, "news", "process"],
+      ["Choosing between hosting plans", "draft", 0, "news", "hosting"],
+    ].map(([t, st, d, c, tg], i) => ({ id: id("p", i), kind: "article", title: t, slug: String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48), excerpt: "A short summary readers see in the blog list.", body: "Full article text goes here.", category_id: c === "news" ? "cat-0" : "cat-1", tags: String(tg).split(", "), status: st, published_at: st === "published" ? ago(Number(d)) : null, scheduled_at: st === "scheduled" ? ahead(4) : null, updated_at: ago(Number(d) > 0 ? Number(d) : 1), author_email: i % 2 ? "sam@example.com" : "you@example.com", seo_title: t, meta_description: "Practical advice from the team." })),
   },
   {
     key: "videos", module: "content", table: "content_posts", label: "Video post", plural: "Vlog posts", description: "Video posts with a link or an uploaded file.",
@@ -277,7 +286,14 @@ export const ENTITIES: Entity[] = [
       { key: "meta_description", label: "Meta description", type: "textarea", maxLength: 160 },
     ],
     columns: ["title", "status", "video_url", "author_email", "published_at"], searchKeys: ["title", "slug"], filters: ["status"], orderBy: { column: "updated_at", ascending: false }, emptyHint: "Add your first video post.",
-    demo: () => [{ id: "v-0", kind: "video", title: "Behind the scenes", slug: "behind-the-scenes", video_url: "https://youtu.be/example", excerpt: "", tags: [], status: "published", published_at: ago(4), updated_at: ago(2) }],
+    demo: () => [
+      ["Behind the scenes at the studio", "published", 4, "https://youtu.be/dQw4w9WgXcQ"],
+      ["Website walkthrough: before and after", "published", 9, "https://vimeo.com/76979871"],
+      ["How we set up a booking page in 5 minutes", "published", 15, "https://youtu.be/ScMzIvxBSi4"],
+      ["Client story: the dental studio", "scheduled", -3, "https://youtu.be/aqz-KE-bpKQ"],
+      ["Quick tip: write better headlines", "draft", 0, "https://youtu.be/jNQXAC9IVRw"],
+      ["Product demo: the new dashboard", "draft", 0, "https://youtu.be/9bZkp7q19f0"],
+    ].map(([t, st, d, u], i) => ({ id: id("v", i), kind: "video", title: t, slug: String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48), video_url: u, excerpt: "Watch the short video.", category_id: i % 2 ? "cat-1" : "cat-0", tags: ["video"], status: st, published_at: st === "published" ? ago(Number(d)) : null, scheduled_at: st === "scheduled" ? ahead(5) : null, updated_at: ago(Math.max(1, Number(d))), author_email: "you@example.com" })),
   },
   {
     key: "media", module: "content", table: "media_assets", label: "Media file", plural: "Media library", description: "Images, video and documents used across your content.",
@@ -288,13 +304,13 @@ export const ENTITIES: Entity[] = [
       { key: "alt_text", label: "Alt text", type: "text" },
     ],
     columns: ["name", "mime_type", "url", "created_at"], searchKeys: ["name", "alt_text"], orderBy: { column: "created_at", ascending: false }, emptyHint: "Add the first file by pasting its link. File uploads need storage set up for this client.",
-    demo: () => [{ id: "m-0", name: "hero.jpg", url: "https://example.com/hero.jpg", mime_type: "image/jpeg", alt_text: "Team photo", created_at: ago(2) }],
+    demo: () => ["hero-banner.jpg|image/jpeg|Team around a desk", "logo-dark.png|image/png|NextMinds logo", "product-mug.jpg|image/jpeg|Logo mug on a table", "intro-video.mp4|video/mp4|Company intro", "brochure.pdf|application/pdf|Services brochure", "team-photo.jpg|image/jpeg|The team outside"].map((r, i) => { const [n, m, a] = r.split("|"); return { id: id("m", i), name: n, url: `https://example.com/files/${n}`, mime_type: m, alt_text: a, created_at: ago(i * 3 + 1) }; }),
   },
   {
     key: "categories", module: "content", table: "content_categories", label: "Category", plural: "Content categories", description: "Group articles and videos.",
     fields: [{ key: "name", label: "Name", type: "text", required: true }, { key: "slug", label: "Slug", type: "text", required: true }],
     columns: ["name", "slug"], searchKeys: ["name"], orderBy: { column: "name", ascending: true }, emptyHint: "Add a category.",
-    demo: () => [{ id: "cat-0", name: "News", slug: "news" }, { id: "cat-1", name: "Guides", slug: "guides" }],
+    demo: () => [{ id: "cat-0", name: "News", slug: "news" }, { id: "cat-1", name: "Guides", slug: "guides" }, { id: "cat-2", name: "Case studies", slug: "case-studies" }],
   },
   {
     key: "forms", module: "forms", table: "forms", label: "Form", plural: "Forms", description: "Forms for your website, with submissions saved as contacts.",
@@ -306,7 +322,12 @@ export const ENTITIES: Entity[] = [
       { key: "create_contact", label: "Create a contact from each submission", type: "checkbox" },
     ],
     columns: ["name", "status", "create_contact", "created_at"], searchKeys: ["name"], filters: ["status"], orderBy: { column: "created_at", ascending: false }, emptyHint: "Create a form, add fields, then publish it.",
-    demo: () => [{ id: "fm-0", name: "Contact us", description: "", status: "published", success_message: "Thanks!", create_contact: true, created_at: ago(10) }],
+    demo: () => [
+      { id: "fm-0", name: "Contact us", description: "General enquiries from the website", status: "published", success_message: "Thanks, we will reply within one business day.", create_contact: true, created_at: ago(40) },
+      { id: "fm-1", name: "Request a quote", description: "Project details and budget", status: "published", success_message: "Thanks! We will send a quote shortly.", create_contact: true, created_at: ago(30) },
+      { id: "fm-2", name: "Newsletter sign-up", description: "Email only", status: "published", success_message: "You are on the list.", create_contact: true, created_at: ago(22) },
+      { id: "fm-3", name: "Customer feedback", description: "After a project is delivered", status: "draft", success_message: "Thank you for the feedback.", create_contact: false, created_at: ago(6) },
+    ],
   },
   {
     key: "fields", module: "forms", table: "form_fields", label: "Form field", plural: "Form fields", description: "The questions on each form.",
@@ -320,13 +341,18 @@ export const ENTITIES: Entity[] = [
       { key: "position", label: "Order", type: "number", min: 0 },
     ],
     columns: ["form_id", "label", "kind", "required", "position"], searchKeys: ["label", "name"], orderBy: { column: "position", ascending: true }, emptyHint: "Add fields to your form.",
-    demo: () => [{ id: "ff-0", form_id: "fm-0", label: "Name", name: "name", kind: "text", required: true, options: [], position: 1 }, { id: "ff-1", form_id: "fm-0", label: "Email", name: "email", kind: "email", required: true, options: [], position: 2 }],
+    demo: () => [
+      ["fm-0", "Name", "name", "text", true], ["fm-0", "Email", "email", "email", true], ["fm-0", "Phone", "phone", "phone", false], ["fm-0", "How can we help?", "message", "textarea", true],
+      ["fm-1", "Name", "name", "text", true], ["fm-1", "Email", "email", "email", true], ["fm-1", "Service", "service", "select", true], ["fm-1", "Budget", "budget", "select", false], ["fm-1", "Project details", "details", "textarea", true], ["fm-1", "Brief or file", "brief", "file", false],
+      ["fm-2", "Email", "email", "email", true],
+      ["fm-3", "Name", "name", "text", false], ["fm-3", "Rating", "rating", "select", true], ["fm-3", "Comments", "comments", "textarea", false],
+    ].map(([f, l, n, k, r], i) => ({ id: id("ff", i), form_id: f, label: l, name: n, kind: k, required: r, options: n === "service" ? ["Website", "SEO", "Booking system", "Automation"] : n === "budget" ? ["Under $2k", "$2k-$5k", "$5k-$10k", "$10k+"] : n === "rating" ? ["5", "4", "3", "2", "1"] : [], position: i + 1 })),
   },
   {
     key: "submissions", module: "forms", table: "form_submissions", label: "Submission", plural: "Form submissions", description: "Answers sent through your published forms.", readOnly: true,
     fields: [{ key: "form_id", label: "Form", type: "ref", ref: "forms", refLabel: "name" }, { key: "contact_id", label: "Contact", type: "ref", ref: "contacts", refLabel: "full_name" }, { key: "data", label: "Answers", type: "textarea" }],
     columns: ["form_id", "contact_id", "data", "created_at"], searchKeys: [], orderBy: { column: "created_at", ascending: false }, emptyHint: "Submissions will appear once a published form is used.",
-    demo: () => [{ id: "sub-0", form_id: "fm-0", contact_id: "c-2", data: { name: "Priya Patel", email: "priya@example.com" }, created_at: ago(1) }],
+    demo: () => names.slice(0, 9).map((n, i) => ({ id: id("sub", i), form_id: ["fm-0", "fm-1", "fm-2"][i % 3], contact_id: id("c", i), data: { name: n, email: `${n.split(" ")[0]!.toLowerCase()}@example.com`, message: i % 3 === 0 ? "Do you build booking sites?" : i % 3 === 1 ? "Looking for a quote on a website." : undefined }, created_at: ago(i * 2, i) })),
   },
   {
     key: "products", module: "ecommerce", table: "products", label: "Product", plural: "Products", description: "What you sell.",
@@ -345,7 +371,11 @@ export const ENTITIES: Entity[] = [
       { key: "description", label: "Description", type: "textarea" },
     ],
     columns: ["name", "sku", "category_id", "price", "stock", "status"], searchKeys: ["name", "sku"], filters: ["status"], orderBy: { column: "created_at", ascending: false }, emptyHint: "Add your first product.",
-    demo: () => ["Logo mug", "Brand hoodie", "Notebook set", "Sticker pack"].map((n, i) => ({ id: id("pr", i), name: n, slug: n.toLowerCase().replace(/ /g, "-"), sku: `NM-${100 + i}`, category_id: "pc-0", price: 14 + i * 12, stock: [24, 8, 0, 120][i], track_inventory: true, tax_class: "standard", images: [], status: i === 3 ? "draft" : "active", description: "", created_at: ago(i) })),
+    demo: () => [
+      ["Logo mug", 1, 16, 120, "active"], ["Insulated bottle", 1, 28, 64, "active"], ["Brand hoodie", 0, 62, 18, "active"], ["Classic tee", 0, 28, 0, "active"], ["Cap", 0, 24, 40, "active"],
+      ["Notebook set", 2, 22, 33, "active"], ["Sticker pack", 2, 9, 250, "active"], ["Desk planner", 2, 19, 12, "active"], ["Website audit", 3, 149, 999, "active"], ["SEO starter guide (PDF)", 3, 19, 999, "active"],
+      ["Gift card", 3, 50, 999, "active"], ["Limited tote bag", 0, 32, 5, "draft"],
+    ].map(([n, c, pr, st, status], i) => ({ id: id("pr", i), name: n, slug: String(n).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), sku: `NM-${100 + i}`, category_id: id("pc", Number(c)), price: pr, compare_at_price: i % 4 === 0 ? Number(pr) + 6 : null, stock: st, track_inventory: Number(c) !== 3, tax_class: "standard", images: [], status, description: "Sample product for the preview.", created_at: ago(i * 3) })),
   },
   {
     key: "variants", module: "ecommerce", table: "product_variants", label: "Variant", plural: "Product variants", description: "Sizes, colours and other options of a product.",
@@ -357,13 +387,13 @@ export const ENTITIES: Entity[] = [
       { key: "stock", label: "In stock", type: "number" },
     ],
     columns: ["product_id", "name", "sku", "price", "stock"], searchKeys: ["name", "sku"], orderBy: { column: "created_at", ascending: false }, emptyHint: "Add a variant such as a size or colour.",
-    demo: () => [{ id: "va-0", product_id: "pr-1", name: "Medium / Navy", sku: "NM-101-M", price: 38, stock: 4 }, { id: "va-1", product_id: "pr-1", name: "Large / Navy", sku: "NM-101-L", price: 38, stock: 4 }],
+    demo: () => [{ id: "va-0", product_id: "pr-2", name: "Small / Navy", sku: "NM-102-S", price: 62, stock: 5 }, { id: "va-1", product_id: "pr-2", name: "Medium / Navy", sku: "NM-102-M", price: 62, stock: 7 }, { id: "va-2", product_id: "pr-2", name: "Large / Navy", sku: "NM-102-L", price: 62, stock: 6 }, { id: "va-3", product_id: "pr-3", name: "Medium / White", sku: "NM-103-M", price: 28, stock: 0 }, { id: "va-4", product_id: "pr-3", name: "Large / White", sku: "NM-103-L", price: 28, stock: 0 }],
   },
   {
     key: "categories_shop", section: "categories", module: "ecommerce", table: "product_categories", label: "Product category", plural: "Categories", description: "Organize your products.",
     fields: [{ key: "name", label: "Name", type: "text", required: true }, { key: "slug", label: "Slug", type: "text", required: true }, { key: "parent_id", label: "Parent", type: "ref", ref: "categories_shop", refLabel: "name" }],
     columns: ["name", "slug", "parent_id"], searchKeys: ["name"], orderBy: { column: "name", ascending: true }, emptyHint: "Add a category.",
-    demo: () => [{ id: "pc-0", name: "Merchandise", slug: "merchandise", parent_id: null }],
+    demo: () => [{ id: "pc-0", name: "Apparel", slug: "apparel", parent_id: null }, { id: "pc-1", name: "Drinkware", slug: "drinkware", parent_id: null }, { id: "pc-2", name: "Stationery", slug: "stationery", parent_id: null }, { id: "pc-3", name: "Digital", slug: "digital", parent_id: null }],
   },
   {
     key: "orders", module: "ecommerce", table: "orders", label: "Order", plural: "Orders", description: "Customer orders and their status.",
@@ -380,7 +410,7 @@ export const ENTITIES: Entity[] = [
       { key: "notes", label: "Notes", type: "textarea" },
     ],
     columns: ["number", "contact_id", "status", "total", "created_at"], searchKeys: ["number", "coupon_code"], filters: ["status"], orderBy: { column: "created_at", ascending: false }, emptyHint: "Orders from your shop will appear here.",
-    demo: () => [0, 1, 2, 3, 4, 5].map((i) => ({ id: id("o", i), number: `NM-${1001 + i}`, contact_id: id("c", i), status: ["completed", "shipped", "paid", "pending", "processing", "refunded"][i], subtotal: 40 + i * 22, discount: 0, tax: (40 + i * 22) * 0.13, shipping: 8, total: (40 + i * 22) * 1.13 + 8, coupon_code: "", notes: "", created_at: ago(i * 2) })),
+    demo: () => Array.from({ length: 16 }, (_, i) => { const sub = 28 + ((i * 37) % 160); const status = ["completed", "completed", "shipped", "paid", "pending", "processing", "completed", "refunded", "paid", "completed", "shipped", "cancelled", "completed", "paid", "processing", "completed"][i]!; return { id: id("o", i), number: `NM-${1001 + i}`, contact_id: id("c", i % 10), status, subtotal: sub, discount: i % 5 === 0 ? 5 : 0, tax: Math.round(sub * 13) / 100, shipping: sub > 100 ? 0 : 8, total: Math.round((sub * 1.13 + (sub > 100 ? 0 : 8) - (i % 5 === 0 ? 5 : 0)) * 100) / 100, coupon_code: i % 5 === 0 ? "WELCOME10" : "", notes: "", created_at: ago(Math.round(i * 2.6), i) }; }),
   },
   {
     key: "customers", module: "ecommerce", table: "contacts", label: "Customer", plural: "Customers", description: "Contacts who have bought from you. The same records as the CRM.",
@@ -407,7 +437,7 @@ export const ENTITIES: Entity[] = [
       { key: "active", label: "Active", type: "checkbox" },
     ],
     columns: ["code", "kind", "amount", "used_count", "expires_at", "active"], searchKeys: ["code"], filters: ["kind"], orderBy: { column: "created_at", ascending: false }, emptyHint: "Create a coupon for your next promotion.",
-    demo: () => [{ id: "cp-0", code: "WELCOME10", kind: "percent", amount: 10, min_order: 0, max_uses: 100, used_count: 12, expires_at: ahead(30), active: true, created_at: ago(5) }],
+    demo: () => [{ id: "cp-0", code: "WELCOME10", kind: "percent", amount: 10, min_order: 0, max_uses: 100, used_count: 12, expires_at: ahead(30), active: true, created_at: ago(5) }, { id: "cp-1", code: "FREESHIP", kind: "fixed", amount: 8, min_order: 50, max_uses: 200, used_count: 31, expires_at: ahead(60), active: true, created_at: ago(18) }, { id: "cp-2", code: "BLACKFRIDAY", kind: "percent", amount: 25, min_order: 0, max_uses: 50, used_count: 50, expires_at: ago(20), active: false, created_at: ago(40) }],
   },
   {
     key: "assistant", module: "ai_assistant", table: "chatbot_configs", label: "Chatbot", plural: "Chatbot configuration", description: "How your assistant behaves. API keys are never stored here; add them as server secrets.",
@@ -454,13 +484,18 @@ export const ENTITIES: Entity[] = [
       { key: "scheduled_at", label: "Send at", type: "datetime" },
     ],
     columns: ["name", "subject", "list_id", "status", "scheduled_at"], searchKeys: ["name", "subject"], filters: ["status"], orderBy: { column: "created_at", ascending: false }, emptyHint: "Draft a campaign. Sending needs an email provider (see Integrations).",
-    demo: () => [{ id: "em-0", name: "December newsletter", subject: "What's new", list_id: "li-0", status: "draft", scheduled_at: null, created_at: ago(1) }],
+    demo: () => [
+      { id: "em-0", name: "December newsletter", subject: "What's new this month", list_id: "li-0", status: "draft", scheduled_at: null, created_at: ago(1) },
+      { id: "em-1", name: "Holiday offer", subject: "Save 10% this week", list_id: "li-0", status: "scheduled", scheduled_at: ahead(2), created_at: ago(3) },
+      { id: "em-2", name: "November newsletter", subject: "Three ways to get more leads", list_id: "li-0", status: "sent", scheduled_at: ago(22), created_at: ago(24) },
+      { id: "em-3", name: "Welcome series, part 1", subject: "Welcome to NextMinds", list_id: "li-1", status: "sent", scheduled_at: ago(45), created_at: ago(47) },
+    ],
   },
   {
     key: "lists", module: "email_marketing", table: "email_lists", label: "List", plural: "Contact lists", description: "Groups of subscribers.",
     fields: [{ key: "name", label: "Name", type: "text", required: true }, { key: "description", label: "Description", type: "textarea" }],
     columns: ["name", "description", "created_at"], searchKeys: ["name"], orderBy: { column: "created_at", ascending: false }, emptyHint: "Create a list for your newsletter.",
-    demo: () => [{ id: "li-0", name: "Newsletter", description: "Everyone who opted in", created_at: ago(40) }],
+    demo: () => [{ id: "li-0", name: "Newsletter", description: "Everyone who opted in", created_at: ago(60) }, { id: "li-1", name: "New customers", description: "People who bought in the last 90 days", created_at: ago(50) }, { id: "li-2", name: "Quote requests", description: "Came through the quote form", created_at: ago(30) }],
   },
   {
     key: "subscribers", module: "email_marketing", table: "email_subscribers", label: "Subscriber", plural: "Subscribers", description: "People on your lists, with unsubscribe status.",
@@ -470,13 +505,13 @@ export const ENTITIES: Entity[] = [
       { key: "status", label: "Status", type: "select", options: opts("subscribed", "unsubscribed", "bounced"), required: true },
     ],
     columns: ["email", "list_id", "status", "created_at"], searchKeys: ["email"], filters: ["status"], orderBy: { column: "created_at", ascending: false }, emptyHint: "Add subscribers or import contacts.",
-    demo: () => names.slice(0, 5).map((n, i) => ({ id: id("sb", i), list_id: "li-0", email: `${n.split(" ")[0]!.toLowerCase()}@example.com`, status: i === 4 ? "unsubscribed" : "subscribed", created_at: ago(i) })),
+    demo: () => names.map((n, i) => ({ id: id("sb", i), list_id: id("li", i % 3), email: `${n.split(" ")[0]!.toLowerCase()}@example.com`, status: i === 4 ? "unsubscribed" : i === 7 ? "bounced" : "subscribed", created_at: ago(i * 2) })),
   },
   {
     key: "templates", module: "email_marketing", table: "email_templates", label: "Template", plural: "Email templates", description: "Reusable email designs.",
     fields: [{ key: "name", label: "Name", type: "text", required: true }, { key: "subject", label: "Subject", type: "text" }, { key: "html", label: "HTML", type: "textarea" }],
     columns: ["name", "subject", "updated_at"], searchKeys: ["name"], orderBy: { column: "updated_at", ascending: false }, emptyHint: "Save a template to reuse in campaigns.",
-    demo: () => [{ id: "tp-0", name: "Plain announcement", subject: "News from us", html: "<p>Hello</p>", updated_at: ago(8) }],
+    demo: () => [{ id: "tp-0", name: "Plain announcement", subject: "News from us", html: "<p>Hello</p>", updated_at: ago(8) }, { id: "tp-1", name: "Monthly newsletter", subject: "This month at NextMinds", html: "<h1>This month</h1>", updated_at: ago(15) }, { id: "tp-2", name: "Offer with button", subject: "A little thank-you", html: "<p>Use the code below.</p>", updated_at: ago(30) }],
   },
   {
     key: "integrations", module: "integrations", table: "integrations", label: "Integration", plural: "Integrations", description: "Connections to other services. Secrets are stored outside this table.",

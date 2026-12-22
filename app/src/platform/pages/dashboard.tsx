@@ -17,7 +17,7 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 import { PLink } from "../plink";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { useAdminData } from "@/components/admin/data";
@@ -91,7 +91,19 @@ function ChartCard({ title, sub, children, empty }: { title: string; sub: string
 
 const tip = { contentStyle: { background: "var(--nma-panel)", border: "1px solid var(--nma-line)", borderRadius: 10, color: "var(--nma-ink)", fontSize: 13 } };
 
+/** Picks a column count so the last row of tiles is full (for example 10 tiles in 5 columns). */
+function evenGrid(el: Element) {
+  if (!(el instanceof HTMLElement)) return;
+  const n = el.children.length;
+  const cols = [4, 5, 3, 2, 6].find((c) => n >= c && n % c === 0) ?? Math.min(4, Math.max(1, n));
+  el.style.setProperty("--cols", String(cols));
+}
+
 export function PlatformDashboard() {
+  // Runs after every render, because the tile count changes with the modules that are on.
+  useEffect(() => {
+    document.querySelectorAll("[data-even]").forEach(evenGrid);
+  });
   const { org, has, can, mode, email } = usePlatform();
   const { tasks, enquiries } = useAdminData();
   const format = useFormat();
@@ -178,7 +190,7 @@ export function PlatformDashboard() {
       </header>
 
       {actions.length ? (
-        <div className="nmp-quick" aria-label="Quick actions">
+        <div className="nmp-quick" aria-label="Quick actions" data-even>
           {actions.map((a) => (
             <PLink className="nma-btn" key={a.label} to={a.to}>
               <a.icon size={16} /> {a.label}
@@ -195,7 +207,7 @@ export function PlatformDashboard() {
         </div>
       ) : null}
 
-      <div className="nmp-kpis">
+      <div className="nmp-kpis" data-even>
         {on("crm") ? (
           <>
             <Kpi icon={Users} label="Total contacts" note={`${contacts.filter((c) => created(c) > since).length} new this ${period}`} to="/admin/m/crm/contacts" value={contacts.length} />

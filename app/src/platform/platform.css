@@ -423,28 +423,35 @@
   .nmp-seg button.is-on {
     box-shadow: inset 0 0 0 1px var(--nma-line);
   }
+  /* Equal rows and columns, like the reference: every button, tile and box in a row is the same size. */
   .nmp-quick {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+    gap: 0.7rem;
     margin-bottom: 1rem;
   }
   .nmp-quick .nma-btn {
-    min-height: 2.2rem;
-    padding-block: 0.3rem;
-    font-size: 0.88rem;
+    justify-content: center;
+    min-height: 2.8rem;
+    padding: 0.4rem 0.8rem;
+    border-radius: 0.8rem;
+    font-size: 0.9rem;
+    white-space: nowrap;
   }
   .nmp-kpis {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
-    gap: 0.8rem;
+    grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 0.9rem;
     margin-bottom: 1rem;
   }
   .nmp-kpi {
     position: relative;
     display: grid;
+    align-content: start;
     gap: 0.1rem;
-    padding: 1rem 1rem 0.9rem;
+    min-height: 8.2rem;
+    padding: 1rem 1.1rem;
     border: 1px solid var(--nma-line);
     border-radius: var(--nmp-radius);
     background: var(--nma-panel);
@@ -459,7 +466,7 @@
     width: 2rem;
     height: 2rem;
     margin-bottom: 0.4rem;
-    border-radius: 0.55rem;
+    border-radius: 999px;
     background: color-mix(in srgb, var(--nma-accent) 15%, transparent);
     color: var(--nma-accent);
   }
@@ -468,7 +475,7 @@
     font-size: 0.82rem;
   }
   .nmp-kpi b {
-    font-size: 1.6rem;
+    font-size: 1.7rem;
     font-weight: 600;
     line-height: 1.2;
   }
@@ -478,12 +485,35 @@
     font-style: normal;
   }
   .nmp-kpi.is-hero {
-    background: color-mix(in srgb, var(--nma-accent) 12%, var(--nma-panel));
+    border-color: transparent;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--nma-accent) 26%, var(--nma-panel)), color-mix(in srgb, var(--nma-accent) 8%, var(--nma-panel)));
   }
   .nmp-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
     gap: 0.9rem;
+  }
+  .nmp-grid > .nmp-activity {
+    grid-column: 1 / -1;
+    grid-auto-rows: auto;
+  }
+  .nmp-chart {
+    display: flex;
+    flex-direction: column;
+    min-height: 20rem;
+  }
+  .nmp-chart__body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
+  }
+  .nmp-grid > .nmp-activity ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
   }
   .nmp-chart,
   .nmp-activity {
@@ -1563,8 +1593,15 @@
     .nmp-hide-sm {
       display: none;
     }
-    .nmp-kpis {
+    .nmp-kpis,
+    .nmp-quick {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .nmp-grid {
+      grid-template-columns: 1fr;
+    }
+    .nmp-grid > .nmp-activity ul {
+      grid-template-columns: 1fr;
     }
     .nmp-day {
       min-height: 4.6rem;
@@ -1584,5 +1621,20 @@
 @keyframes nmp-shimmer {
   to {
     background-position: -200% 0;
+  }
+}
+
+@media (max-width: 1180px) {
+  .nma-root .nmp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .nma-root .nmp-kpis,
+  .nma-root .nmp-quick {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .nma-root .nmp-grid {
+    grid-template-columns: 1fr;
   }
 }
