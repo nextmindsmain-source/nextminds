@@ -1,10 +1,15 @@
 // Top bar of the admin: search, quick actions, health monitor, theme and the bookmark strip.
 import {
   ArrowSquareOut,
+  Bell,
   BookmarkSimple,
   CaretDown,
+  CaretRight,
+  Plus,
+  SidebarSimple,
   CheckCircle,
   Circle,
+  Gear,
   List,
   MagnifyingGlass,
   Moon,
@@ -20,24 +25,20 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { jarvisStatus } from "@/lib/api/jarvis.functions";
 import { supabase } from "@/lib/supabase";
 
+import { usePlatform } from "@/platform/context";
+import { PLink } from "@/platform/plink";
+import { NAV, breadcrumbFor } from "@/platform/modules";
+import { useNotifications } from "@/platform/pages/admin-pages";
+
 import { signOut, useAdminData } from "./data";
 import { googleToken } from "./google";
 import { useBookmarks, useStored, useTheme } from "./prefs";
 import { initials } from "./ui";
 
+/** Every menu page by path, plus pages that have no menu entry of their own. */
 export const pageNames: Record<string, string> = {
-  "/admin": "Dashboard",
-  "/admin/projects": "Projects",
-  "/admin/docs": "Docs",
-  "/admin/brain": "Brain",
+  ...Object.fromEntries(NAV.flatMap((g) => g.items.map((i) => [i.to, i.label] as const))),
   "/admin/tasks": "All tasks",
-  "/admin/insights": "Insights",
-  "/admin/jarvis": "JARVIS",
-  "/admin/seo": "SEO",
-  "/admin/content": "Homepage",
-  "/admin/posts": "Blog posts",
-  "/admin/enquiries": "Enquiries",
-  "/admin/analytics": "Analytics",
 };
 
 /** A button with a panel that closes on outside click or Escape. */
@@ -71,6 +72,7 @@ type Hit = { key: string; kind: Exclude<Kind, "All">; label: string; sub: string
 
 function Search() {
   const { tasks, projects, enquiries, posts } = useAdminData();
+  const { has, can, isPlatformAdmin } = usePlatform();
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState<Kind>("All");
@@ -97,7 +99,7 @@ function Search() {
 
   const hits = useMemo(() => {
     const all: Hit[] = [
-      ...Object.entries(pageNames).map(([href, label]) => ({ key: href, kind: "Pages" as const, label, sub: "Page", href })),
+      ...NAV.flatMap((g) => g.items.filter((i) => (i.platformOnly ? isPlatformAdmin : has(i.module) && can(`${i.module}.view`))).map((i) => ({ key: i.to, kind: "Pages" as const, label: i.label, sub: g.label, href: i.to }))),
       ...projects.map((p) => ({ key: p.id, kind: "Pages" as const, label: p.name, sub: "Project", href: `/admin/projects/${p.id}` })),
       ...tasks.map((t) => ({ key: t.id, kind: "Tasks" as const, label: t.title, sub: `Task · ${t.status.replace("_", " ")}`, href: `/admin/tasks?id=${t.id}` })),
       ...enquiries.map((q) => ({ key: q.id, kind: "Enquiries" as const, label: q.name, sub: `Enquiry · ${q.service ?? q.email}`, href: `/admin/enquiries?id=${q.id}` })),
@@ -105,7 +107,7 @@ function Search() {
     ];
     const q = query.trim().toLowerCase();
     return all.filter((h) => (kind === "All" || h.kind === kind) && (!q || `${h.label} ${h.sub}`.toLowerCase().includes(q))).slice(0, 8);
-  }, [tasks, projects, enquiries, posts, query, kind]);
+  }, [tasks, projects, enquiries, posts, query, kind, has, can, isPlatformAdmin]);
 
   const go = (hit: Hit) => {
     setOpen(false);
@@ -146,7 +148,7 @@ function Search() {
             input.current?.blur();
           }
         }}
-        placeholder="Search tasks, enquiries, posts and pages"
+        placeholder="Search pages, tasks and enquiries"
         ref={input}
         value={query}
       />
@@ -322,22 +324,129 @@ function BookmarkStrip() {
   );
 }
 
+// ── Create menu ─────────────────────────────────────────────────────────────
+const CREATE: { label: string; to: string; module: string }[] = [
+  { label: "Contact", to: "/admin/m/crm/contacts?new=1", module: "crm" },
+  { label: "Lead", to: "/admin/m/crm/leads?new=1", module: "crm" },
+  { label: "Task", to: "/admin/tasks", module: "tasks" },
+  { label: "Appointment", to: "/admin/m/appointments/appointments?new=1", module: "appointments" },
+  { label: "Calendar event", to: "/admin/m/calendar/events?new=1", module: "calendar" },
+  { label: "Blog post", to: "/admin/m/content/articles?new=1", module: "content" },
+  { label: "Product", to: "/admin/m/ecommerce/products?new=1", module: "ecommerce" },
+];
+
+function CreateMenu() {
+  const { has, can } = usePlatform();
+  const items = CREATE.filter((c) => has(c.module) && can(c.module === "tasks" ? "tasks.view" : `${c.module}.create`));
+  if (!items.length) return null;
+  return (
+    <Popover
+      button={
+        <>
+          <Plus size={16} weight="bold" />
+          <span className="nmp-hide-sm">Create</span>
+        </>
+      }
+      className="nmp-create"
+      label="Create"
+    >
+      {(close) => (
+        <div className="nma-menu">
+          {items.map((c) => (
+            <PLink key={c.label} onClick={close} to={c.to}>
+              <Plus size={14} /> {c.label}
+            </PLink>
+          ))}
+        </div>
+      )}
+    </Popover>
+  );
+}
+
+function Bells() {
+  const { notes, unread, markRead } = useNotifications();
+  const { can } = usePlatform();
+  if (!can("notifications.view")) return null;
+  return (
+    <Popover
+      button={
+        <>
+          <Bell size={17} />
+          {unread > 0 ? <b className="nmp-bell">{unread > 9 ? "9+" : unread}</b> : null}
+        </>
+      }
+      className="nmp-bells"
+      label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+    >
+      {(close) => (
+        <>
+          <header className="nma-pop__head">
+            <b>Notifications</b>
+            {unread ? (
+              <button className="nma-link" onClick={() => void markRead(notes.filter((n) => !n.read_at).map((n) => n.id))} type="button">
+                Mark all read
+              </button>
+            ) : null}
+          </header>
+          <ul className="nmp-bells__list">
+            {notes.slice(0, 6).map((n) => (
+              <li className={n.read_at ? "" : "is-unread"} key={n.id}>
+                <b>{n.title}</b>
+                <small>{n.body}</small>
+              </li>
+            ))}
+            {notes.length === 0 ? <li className="nma-empty">You're all caught up.</li> : null}
+          </ul>
+          <PLink className="nmp-more" onClick={close} to="/admin/m/notifications/inbox">
+            See all notifications
+          </PLink>
+        </>
+      )}
+    </Popover>
+  );
+}
+
+function Crumbs() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const crumbs = breadcrumbFor(path);
+  return (
+    <nav aria-label="Breadcrumb" className="nmp-crumbs">
+      <ol>
+        {crumbs.map((c, i) => (
+          <li key={`${c.label}-${i}`}>
+            {i > 0 ? <CaretRight aria-hidden size={11} /> : null}
+            {c.to && i < crumbs.length - 1 ? <PLink to={c.to}>{c.label}</PLink> : <span aria-current={i === crumbs.length - 1 ? "page" : undefined}>{c.label}</span>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
 // ── Header ──────────────────────────────────────────────────────────────────
-export function Header({ onMenu }: { onMenu: () => void }) {
+export function Header({ onMenu, onToggleSide }: { onMenu: () => void; onToggleSide: () => void }) {
   const { email } = useAdminData();
+  const { org } = usePlatform();
   const [theme, setTheme] = useTheme();
   const name = email.split("@")[0] ?? "Admin";
+  const role = org.role ? org.role.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) : "Member";
 
   return (
-    <header className="nma-head">
+    <header className="nma-head nmp-head">
       <div className="nma-head__row">
         <button aria-label="Open menu" className="nma-iconbtn nma-head__menu" onClick={onMenu} type="button">
           <List size={22} />
         </button>
+        <button aria-label="Collapse or expand the sidebar" className="nma-iconbtn nmp-head__toggle" onClick={onToggleSide} type="button">
+          <SidebarSimple size={20} />
+        </button>
+        <Crumbs />
         <Search />
         <div className="nma-head__actions">
+          <CreateMenu />
           <Notes />
           <Health />
+          <Bells />
           <div className="nma-pop">
             <button
               aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
@@ -355,7 +464,7 @@ export function Header({ onMenu }: { onMenu: () => void }) {
                 <span className="nma-avatar">{initials(name)}</span>
                 <span className="nma-head__who">
                   <b>{name.charAt(0).toUpperCase() + name.slice(1)}</b>
-                  <small>NextMinds</small>
+                  <small>{role}</small>
                 </span>
                 <CaretDown size={14} />
               </>
@@ -363,9 +472,16 @@ export function Header({ onMenu }: { onMenu: () => void }) {
             className="nma-pop--profile"
             label="Account menu"
           >
-            {() => (
+            {(close) => (
               <div className="nma-menu">
-                <small>{email}</small>
+                <small>
+                  {email}
+                  <br />
+                  {org.name}
+                </small>
+                <PLink onClick={close} to="/admin/m/settings/business">
+                  <Gear size={16} /> Business settings
+                </PLink>
                 <a href="/" rel="noreferrer" target="_blank">
                   <ArrowSquareOut size={16} /> View live site
                 </a>

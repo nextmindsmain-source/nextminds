@@ -32,9 +32,13 @@ import { Route as AdminSeoRouteImport } from './routes/admin.seo'
 import { Route as AdminTasksRouteImport } from './routes/admin.tasks'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as BookOrgRouteImport } from './routes/book.$org'
+import { Route as FFormIdRouteImport } from './routes/f.$formId'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as AdminProjectsIndexRouteImport } from './routes/admin.projects.index'
 import { Route as AdminProjectsProjectIdRouteImport } from './routes/admin.projects.$projectId'
+import { Route as AdminMModuleIndexRouteImport } from './routes/admin.m.$module.index'
+import { Route as AdminMModuleSectionRouteImport } from './routes/admin.m.$module.$section'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -151,6 +155,16 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookOrgRoute = BookOrgRouteImport.update({
+  id: '/book/$org',
+  path: '/book/$org',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FFormIdRoute = FFormIdRouteImport.update({
+  id: '/f/$formId',
+  path: '/f/$formId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesSlugRoute = ServicesSlugRouteImport.update({
   id: '/services/$slug',
   path: '/services/$slug',
@@ -164,6 +178,16 @@ const AdminProjectsIndexRoute = AdminProjectsIndexRouteImport.update({
 const AdminProjectsProjectIdRoute = AdminProjectsProjectIdRouteImport.update({
   id: '/projects/$projectId',
   path: '/projects/$projectId',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMModuleIndexRoute = AdminMModuleIndexRouteImport.update({
+  id: '/m/$module/',
+  path: '/m/$module/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMModuleSectionRoute = AdminMModuleSectionRouteImport.update({
+  id: '/m/$module/$section',
+  path: '/m/$module/$section',
   getParentRoute: () => AdminRoute,
 } as any)
 
@@ -189,11 +213,15 @@ export interface FileRoutesByFullPath {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/tasks': typeof AdminTasksRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/book/$org': typeof BookOrgRoute
+  '/f/$formId': typeof FFormIdRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/admin/projects/$projectId': typeof AdminProjectsProjectIdRoute
   '/admin/projects/': typeof AdminProjectsIndexRoute
+  '/admin/m/$module/$section': typeof AdminMModuleSectionRoute
+  '/admin/m/$module/': typeof AdminMModuleIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -216,11 +244,15 @@ export interface FileRoutesByTo {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/tasks': typeof AdminTasksRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/book/$org': typeof BookOrgRoute
+  '/f/$formId': typeof FFormIdRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/admin': typeof AdminIndexRoute
   '/blog': typeof BlogIndexRoute
   '/admin/projects/$projectId': typeof AdminProjectsProjectIdRoute
   '/admin/projects': typeof AdminProjectsIndexRoute
+  '/admin/m/$module/$section': typeof AdminMModuleSectionRoute
+  '/admin/m/$module': typeof AdminMModuleIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -245,11 +277,15 @@ export interface FileRoutesById {
   '/admin/seo': typeof AdminSeoRoute
   '/admin/tasks': typeof AdminTasksRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/book/$org': typeof BookOrgRoute
+  '/f/$formId': typeof FFormIdRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/admin/': typeof AdminIndexRoute
   '/blog/': typeof BlogIndexRoute
   '/admin/projects/$projectId': typeof AdminProjectsProjectIdRoute
   '/admin/projects/': typeof AdminProjectsIndexRoute
+  '/admin/m/$module/$section': typeof AdminMModuleSectionRoute
+  '/admin/m/$module/': typeof AdminMModuleIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -275,11 +311,15 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/tasks'
     | '/blog/$slug'
+    | '/book/$org'
+    | '/f/$formId'
     | '/services/$slug'
     | '/admin/'
     | '/blog/'
     | '/admin/projects/$projectId'
     | '/admin/projects/'
+    | '/admin/m/$module/$section'
+    | '/admin/m/$module/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -302,11 +342,15 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/tasks'
     | '/blog/$slug'
+    | '/book/$org'
+    | '/f/$formId'
     | '/services/$slug'
     | '/admin'
     | '/blog'
     | '/admin/projects/$projectId'
     | '/admin/projects'
+    | '/admin/m/$module/$section'
+    | '/admin/m/$module'
   id:
     | '__root__'
     | '/'
@@ -330,11 +374,15 @@ export interface FileRouteTypes {
     | '/admin/seo'
     | '/admin/tasks'
     | '/blog/$slug'
+    | '/book/$org'
+    | '/f/$formId'
     | '/services/$slug'
     | '/admin/'
     | '/blog/'
     | '/admin/projects/$projectId'
     | '/admin/projects/'
+    | '/admin/m/$module/$section'
+    | '/admin/m/$module/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -349,6 +397,8 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  BookOrgRoute: typeof BookOrgRoute
+  FFormIdRoute: typeof FFormIdRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
 }
@@ -516,6 +566,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/book/$org': {
+      id: '/book/$org'
+      path: '/book/$org'
+      fullPath: '/book/$org'
+      preLoaderRoute: typeof BookOrgRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/f/$formId': {
+      id: '/f/$formId'
+      path: '/f/$formId'
+      fullPath: '/f/$formId'
+      preLoaderRoute: typeof FFormIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services/$slug': {
       id: '/services/$slug'
       path: '/services/$slug'
@@ -537,6 +601,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProjectsProjectIdRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/m/$module/': {
+      id: '/admin/m/$module/'
+      path: '/m/$module'
+      fullPath: '/admin/m/$module/'
+      preLoaderRoute: typeof AdminMModuleIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/m/$module/$section': {
+      id: '/admin/m/$module/$section'
+      path: '/m/$module/$section'
+      fullPath: '/admin/m/$module/$section'
+      preLoaderRoute: typeof AdminMModuleSectionRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -554,6 +632,8 @@ interface AdminRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   AdminProjectsProjectIdRoute: typeof AdminProjectsProjectIdRoute
   AdminProjectsIndexRoute: typeof AdminProjectsIndexRoute
+  AdminMModuleSectionRoute: typeof AdminMModuleSectionRoute
+  AdminMModuleIndexRoute: typeof AdminMModuleIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
@@ -570,6 +650,8 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   AdminProjectsProjectIdRoute: AdminProjectsProjectIdRoute,
   AdminProjectsIndexRoute: AdminProjectsIndexRoute,
+  AdminMModuleSectionRoute: AdminMModuleSectionRoute,
+  AdminMModuleIndexRoute: AdminMModuleIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
@@ -586,6 +668,8 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BlogSlugRoute: BlogSlugRoute,
+  BookOrgRoute: BookOrgRoute,
+  FFormIdRoute: FFormIdRoute,
   ServicesSlugRoute: ServicesSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
 }
